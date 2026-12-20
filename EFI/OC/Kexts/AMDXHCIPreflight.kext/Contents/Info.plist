@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>AMDXHCIPreflight</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.emilelu.AMDXHCIPreflight</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>AMDXHCIPreflight</string>
+	<key>CFBundlePackageType</key>
+	<string>KEXT</string>
+	<key>CFBundleShortVersionString</key>
+	<string>3.1.1</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>3.1.1</string>
+	<key>IOKitPersonalities</key>
+	<dict>
+		<key>AMDXHCIPreflight</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>com.emilelu.AMDXHCIPreflight</string>
+			<key>IOClass</key>
+			<string>com_emilelu_AMDXHCIPreflight</string>
+			<!--
+			     1022:1639 is the Renoir / Lucienne / Cezanne xHCI, the
+			     controller this preflight exists for (Linux spells the same
+			     id PCI_DEVICE_ID_AMD_RENOIR_XHCI). A primary match, not a
+			     class match: macOS already has a generic class-match driver
+			     for this class (AppleUSBXHCIPCI, probe score 0), and a class
+			     match here would also claim 1022:1633 (the GPU root port) and
+			     every other xHCI in the machine. Apple's own AMD entry,
+			     AppleAMDUSBXHCIPCI, lists only 0x73a4 / 0x73a6 - the
+			     400-series chipset - and does not cover this APU.
+			
+			     No IOMatchCategory key on purpose: without it IOKit puts this
+			     driver in the default match category together with
+			     AppleUSBXHCIPCI, so the higher IOProbeScore below is started
+			     first and - once start() returns false - the next candidate in
+			     that category is started. A custom category would let both
+			     attach in parallel.
+			-->
+			<key>IOPCIPrimaryMatch</key>
+			<string>0x16391022</string>
+			<key>IOProviderClass</key>
+			<string>IOPCIDevice</string>
+			<!--
+			     Higher than any USB controller driver, so this candidate is
+			     always started first and always withdraws in start(), leaving
+			     a cleaned controller to AppleUSBXHCIPCI.
+			-->
+			<key>IOProbeScore</key>
+			<integer>10000</integer>
+		</dict>
+	</dict>
+	<key>NSHumanReadableCopyright</key>
+	<string>AMD xHCI preflight, no warranty</string>
+	<key>OSBundleLibraries</key>
+	<dict>
+		<!--
+		     2.6, not the 2.9 the build machine happens to run. The loader
+		     requires compatibleVersion <= declared <= installedVersion, and
+		     every API used here (configRead16 / configWrite16,
+		     mapDeviceMemoryWithIndex, findPCICapability) predates 10.9.
+		     Declaring the lower bound is what makes one binary load on
+		     Catalina (10.15) through Tahoe (26) instead of only on the newest.
+		-->
+		<key>com.apple.iokit.IOPCIFamily</key>
+		<string>2.6</string>
+		<key>com.apple.kpi.iokit</key>
+		<string>12.0.0</string>
+		<key>com.apple.kpi.libkern</key>
+		<string>12.0.0</string>
+	</dict>
+	<key>OSBundleRequired</key>
+	<string>Root</string>
+</dict>
+</plist>
