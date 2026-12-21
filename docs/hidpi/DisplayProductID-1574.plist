@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>DisplayProductID</key>
+	<integer>5492</integer>
+	<key>DisplayVendorID</key>
+	<integer>19728</integer>
+	<key>IODisplayEDID</key>
+	<data>
+	AP///////wBNEHQVAAAAAAogAQSlIhN4Aw+VrlJDsCYPUFQAAAABAQEBAQEBAQEBAQEB
+	AQEBY2MAoKCgd1AwIDUAWMIQAAAYAAAA/QwwpQMDRgEKICAgICAgPP8AUKCgPFAwIDUA
+	WMIQAAAYAAAA/ABMUTE1NlQxSlcwNQogAepwIHkCACIAKCmtCoT/CZ8ALwAfAJ8FdgAC
+	AAQA3OEDBP8JnwAvAB8AnwV2AAIABAArAAwnADykAAAnADA7AAAAAAAAAAAAAAAAAAAA
+	AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD5
+	kA==
+	</data>
+	<key>scale-resolutions</key>
+	<array>
+		<data>
+		AAAFAAAAAtAAAAAB
+		</data>
+		<data>
+		AAAEgAAAAogAAAAB
+		</data>
+		<data>
+		AAAEAAAAAkAAAAAB
+		</data>
+		<data>
+		AAADSAAAAdgAAAAB
+		</data>
+		<data>
+		AAADIAAAAcIAAAAB
+		</data>
+		<data>
+		AAACgAAAAWgAAAAB
+		</data>
+	</array>
+</dict>
+</plist>

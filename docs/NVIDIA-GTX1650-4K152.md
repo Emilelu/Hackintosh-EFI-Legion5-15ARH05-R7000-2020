@@ -31,6 +31,9 @@
   CG 的公开列表看不到这些模式。实测 fps3：1152x648 HiDPI 152 / 1920x1080 HiDPI 146 / 2560x1440 HiDPI 135。
   已装 LaunchAgent `com.local.finedisplay-apply` 在登录后自动 `finedisplay apply`。
 
+
+详见 [docs/hidpi/README.md](./hidpi/README.md)（含 override plist、LaunchAgent、可用模式表与用法）。
+
 ## 备注
 
 - 重启后两屏有时回到 60Hz（0x10000），需要重新选一次 165/152（或在“显示器”里选）。
