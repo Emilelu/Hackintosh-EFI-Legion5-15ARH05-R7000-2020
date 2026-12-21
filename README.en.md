@@ -17,6 +17,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 | [docs/KnownIssues.en.md](./docs/KnownIssues.en.md) | Known issues & fixes (Kernel Panic, Bluetooth, stuttering, etc.) |
 | [docs/Kexts.en.md](./docs/Kexts.en.md) | Kext overview, maintenance notes (⚠️ includes a must-not-update list), NVMeFix notes |
 | [docs/Optional.en.md](./docs/Optional.en.md) | Optional enhancements (HiDPI, built-in microphone, essential scripts, etc.) |
+| [docs/Sleep.en.md](./docs/Sleep.en.md) | Sleep & wake: survey, candidates and the verified final solution |
 
 > All docs exist in both languages; every page carries a language switcher. Links for issue fixes and tools are inlined at the matching doc entries.
 
