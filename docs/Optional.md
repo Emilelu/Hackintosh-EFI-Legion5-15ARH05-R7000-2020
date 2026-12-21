@@ -9,6 +9,7 @@
 - `one-key-hidpi-mod`：仅兼容 Ventura 及以下。
 - `BetterDisplay`：适配 Sonoma 及以上（激活工具：<https://macked.app/tools/betterdisplay.php>），运行时可能轻微卡顿。
 - **区别于一键工具的手动开启显示器 HiDPI 教程**（远景帖）：<https://bbs.pcbeta.com/forum.php?mod=viewthread&tid=1950179>
+- **macOS 26 内屏 HiDPI（隐藏模式路线）**：HiDPI 模式在 WindowServer 私有模式表里、CG 公开列表看不到；NVIDIA 实验分支用 12 字节 desktop-size override + `nvfbhidpi=1` 生成、FineDisplay CLI 切换，见该分支 [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/experimental-nvidia-gtx1650/docs/hidpi/README.md)。
 
 ## 常用脚本
 

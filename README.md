@@ -78,7 +78,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | 主板 | LENOVO LNVNB161216 | AMD 平台笔记本（海外对应机型：Lenovo Legion 5 15ARH05） |
 | BIOS | EUCN41WW (2023-09-20) | UEFI，Secure Boot 已在 BIOS 内禁用 |
 | CPU | AMD Ryzen 7 4800H (Renoir) | 8 核心 16 线程 |
-| 独立显卡 | NVIDIA GeForce GTX 1650 | macOS 无官方驱动，日常使用已通过 `SSDT-Disable_GPU_GPP0.aml` 屏蔽；社区驱动实验（[nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver)，进行中）见 [experimental 分支](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650) |
+| 独立显卡 | NVIDIA GeForce GTX 1650 | macOS 无官方驱动，日常使用已通过 `SSDT-Disable_GPU_GPP0.aml` 屏蔽；社区驱动见 [experimental 分支](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650)：dGPU-only 已可用（4K 152Hz 12bit、内屏 HiDPI、亮度），驱动分支 `feat/r7000-vram-mode6` |
 | 核显 | AMD Radeon(TM) Graphics (Renoir) | 已通过 UMAF 解锁并将显存设为 4G（NootedRed 最低 512M，建议 ≥1G） |
 | 内建显示器 | LQ156T1JW05 | 2560x1440 @ 165Hz，连接核显（自行更换），EDID 已注入 config |
 | 有线网卡 | Realtek RTL8168/8111 | 设备 ID `10EC-8168` |
@@ -98,8 +98,8 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | SimpleHDA：恢复 Tahoe 移除的 AppleHDA（laobamac） | <https://github.com/laobamac/SimpleHDA> |
 | USB 预生成映射新思路（win10Q，B 站视频） | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
 | IntelBluetoothFirmware 第三方 fork（修复 HID 连接，勿用官方版） | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
-| nullmoth/nvidia-macos-driver：NVIDIA 社区驱动实验（Turing 及更新；主分支保持核显方案） | <https://github.com/nullmoth/nvidia-macos-driver> |
-| ↳ nullmoth/nvidia-macos-driver#220：本机卡住对应的上游 issue #220 | <https://github.com/nullmoth/nvidia-macos-driver/issues/220> |
+| nullmoth/nvidia-macos-driver：NVIDIA 社区驱动（Turing 及更新；主分支保持核显方案） | <https://github.com/nullmoth/nvidia-macos-driver> |
+| ↳ 驱动分支 `feat/r7000-vram-mode6` 与上游 PR #804（DSC/HBR2、RM vblank fallback、文档） | <https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6> · <https://github.com/nullmoth/nvidia-macos-driver/pull/804> |
 | ↳ 实验分支 experimental-nvidia-gtx1650（N 卡实验 config） | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650> |
 
 ## 后记

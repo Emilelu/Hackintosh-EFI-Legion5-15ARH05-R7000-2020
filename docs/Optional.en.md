@@ -9,6 +9,7 @@
 - `one-key-hidpi-mod`: compatible with Ventura and below only.
 - `BetterDisplay`: Sonoma and above (activation tool: <https://macked.app/tools/betterdisplay.php>); may stutter slightly while running.
 - **Manual display-HiDPI tutorial (no one-key tools)** — pcbeta thread: <https://bbs.pcbeta.com/forum.php?mod=viewthread&tid=1950179>
+- **Internal HiDPI on macOS 26 (hidden-mode route)**: HiDPI modes live in WindowServer's private mode table (not in the public CG list); the NVIDIA experimental branch generates them with the 12-byte desktop-size override + `nvfbhidpi=1` and switches with the FineDisplay CLI — see that branch's [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/experimental-nvidia-gtx1650/docs/hidpi/README.md).
 
 ## Essential community scripts
 
