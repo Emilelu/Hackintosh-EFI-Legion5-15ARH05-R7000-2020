@@ -24,7 +24,12 @@
   Safari testufo 152（需关闭 Safari 的 "Prefer Page Rendering Updates near 60fps" 功能标志）。
 - 内屏：2560x1440 @165Hz，亮度可调（最低 5% 可保存）。
 - 外接屏热插拔（切输入源再切回）正常。
-- 内屏 HiDPI：未成功（`scale-resolutions` 的 16 字节 / 12 字节各方案都试过，已回滚原版 override）。
+- 内屏 HiDPI：可用。需要 12 字节 desktop-size 的 `scale-resolutions` override（1280x720、1152x648、1024x576、
+  840x472、800x450、640x360，md5 425f9fe2…）+ boot-arg `nvfbhidpi=1`；macOS 会在 WindowServer 的私有模式表里
+  生成隐藏的 HiDPI（density 2.0）模式：1152x648 / 1504x846 / 1680x945 / 1920x1080 / 2048x1152 / 2304x1296 /
+  2560x1440 @165。用私有 CGS API（如 FineDisplay CLI：`~/bin/finedisplay set 2 1152x648`）切换；
+  CG 的公开列表看不到这些模式。实测 fps3：1152x648 HiDPI 152 / 1920x1080 HiDPI 146 / 2560x1440 HiDPI 135。
+  已装 LaunchAgent `com.local.finedisplay-apply` 在登录后自动 `finedisplay apply`。
 
 ## 备注
 
