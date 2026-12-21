@@ -9,6 +9,7 @@
 - `one-key-hidpi-mod`: compatible with Ventura and below only.
 - `BetterDisplay`: Sonoma and above (activation tool: <https://macked.app/tools/betterdisplay.php>); may stutter slightly while running.
 - **Manual display-HiDPI tutorial (no one-key tools)** — pcbeta thread: <https://bbs.pcbeta.com/forum.php?mod=viewthread&tid=1950179>
+- **Internal HiDPI on the NVIDIA experimental branch (macOS 26)**: HiDPI modes live in WindowServer's private mode table (not in the public CG list); the 12-byte desktop-size override + `nvfbhidpi=1` generates them and the FineDisplay CLI switches to them — see [docs/hidpi](./hidpi/README.md).
 
 ## Essential community scripts
 

@@ -17,6 +17,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | [docs/KnownIssues.md](./docs/KnownIssues.md) | 已知问题与修复（Kernel Panic、蓝牙、卡顿等） |
 | [docs/Kexts.md](./docs/Kexts.md) | Kext 一览、维护须知（⚠️ 含不可更新清单）、NVMeFix 说明 |
 | [docs/Optional.md](./docs/Optional.md) | 可选优化与增强（HiDPI、内建麦克风、常用脚本等） |
+| [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md) | NVIDIA GTX 1650 独显直连分支：4K 152Hz 12bit、内屏 HiDPI（[docs/hidpi](./docs/hidpi/README.md)）、亮度、boot-args |
 
 > 全部文档均有英文版：[README.en.md](./README.en.md) 与 `docs/*.en.md`，各页顶部可互切。各问题修复与工具的链接内联在对应文档条目中。
 
@@ -41,7 +42,8 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 ## 实验分支：NVIDIA GTX 1650 直连
 
-本分支用于测试 [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver)，与主分支（核显 + NootedRed）是两套互斥配置。**日常使用仍以主分支为准。**
+本分支是 [Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver)
+`feat/r7000-vram-mode6` 的 dGPU-only 配置（独显直连，两块屏都在 GTX 1650 上），与主分支（核显 + NootedRed）互斥。
 
 ### 与主分支的差异
 
@@ -55,18 +57,23 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | APFS | OpenCore 内置 `EnableJumpstart` | `EnableJumpstart=false`，改用 `apfs_aligned.efi` |
 | 音频 | AppleALC + SimpleHDA | 追加 `NMHDA.kext`（HDMI 音频） |
 | SIP | `0x803` | `0x430a0000`（驱动要求） |
-| boot-args | 见下文 | 追加 `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth nvrmsettle=10000 nvfbhidpi=1 nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1 nmhdavol=1 nvrmacpibl=1 nmhybrid=1` |
-| 工具 | — | `NullMothSafe.efi`：卸载 NVIDIA 驱动 / 临时不加载驱动启动一次 |
+| boot-args | 见下文 | 追加 `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth nvrmsettle=10000 nvrmacpibl=1 nvmaxbpc=12 -itllog`（以当前 `config.plist` 为准） |
+| ACPI / 工具 | — | ACPI 表项数补丁（NBCI 背光 `_DSM`）；`NullMothSafe.efi`（卸载 NVIDIA 驱动 / 临时不加载驱动启动一次）、`OpenShell.efi`（`startup.nsh` 做 acpiview 转储） |
 
-### 实测状态（2026-11-17，macOS 26.7.3）
+### 实测状态（2026-12-21，macOS 26.7.4，驱动 3.4.1 + `feat/r7000-vram-mode6`）
 
 | 场景 | 结果 |
 |:---|:---|
-| 仅内屏 | **可正常显示并进入桌面** |
-| 内屏 + 外接显示器 | 两块屏都只剩鼠标指针，疑似 WindowServer 未启动；HiDPI 与 Hybrid 均无法验证 |
-| 内屏亮度调节 | **无效** |
+| 内屏 2560x1440@165 | **正常**；亮度可调并跨重启保存（`nvrmacpibl=1` + ACPI patch） |
+| 内屏 HiDPI | **可用**：macOS 把 HiDPI 模式藏在 WindowServer 私有模式表里，用 12 字节 desktop-size override + `nvfbhidpi=1` 生成、FineDisplay CLI 切换，见 [docs/hidpi](./docs/hidpi/README.md) |
+| 外接 HKC G28XR 3840x2160@152 | **正常，12bit RGB**（HBR2 + DSC 199 bpp，`nvmaxbpc=12`） |
+| 热插拔（切输入源再切回） | 正常 |
+| 外接 Safari testufo | 152 fps（需关闭 Safari 的「Prefer Page Rendering Updates near 60fps」功能标志） |
 
-当前瓶颈已从驱动加载转移到 WindowServer / 多显示初始化，BAR1 是否彻底解决仍待确认。上游跟踪：<https://github.com/nullmoth/nvidia-macos-driver/issues/220>。
+驱动改动、测量与失败记录见 [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md)（上游 PR
+<https://github.com/nullmoth/nvidia-macos-driver/pull/804>）。已知限制：开机后两屏有时回到 60Hz 默认，需要重选一次
+165/152；HiDPI 是 2x backing 再缩放（1152x648 ~152fps、1920x1080 ~146、2560x1440 ~135）；
+**不要加 `nvfbhotplugpoll`**（每 2 秒重设模式 → 内屏黑）。
 
 ### 注意
 
@@ -135,8 +142,8 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | USB 预生成映射新思路（win10Q，B 站视频） | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
 | IntelBluetoothFirmware 第三方 fork（修复 HID 连接，勿用官方版） | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
 | nullmoth/nvidia-macos-driver：NVIDIA 社区驱动实验（Turing 及更新；主分支保持核显方案） | <https://github.com/nullmoth/nvidia-macos-driver> |
-| ↳ nullmoth/nvidia-macos-driver#220：本机卡住对应的上游 issue #220 | <https://github.com/nullmoth/nvidia-macos-driver/issues/220> |
-| ↳ 实验分支 experimental-nvidia-gtx1650（N 卡实验 config） | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650> |
+| ↳ 驱动分支 `feat/r7000-vram-mode6` 与上游 PR #804（DSC/HBR2、RM vblank fallback、文档） | <https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6> · <https://github.com/nullmoth/nvidia-macos-driver/pull/804> |
+| ↳ 实验分支 experimental-nvidia-gtx1650（N 卡 config） | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650> |
 
 ## 后记
 
