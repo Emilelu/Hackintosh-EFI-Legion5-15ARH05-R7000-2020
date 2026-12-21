@@ -29,7 +29,7 @@
   生成隐藏的 HiDPI（density 2.0）模式：1152x648 / 1504x846 / 1680x945 / 1920x1080 / 2048x1152 / 2304x1296 /
   2560x1440 @165。用私有 CGS API（如 FineDisplay CLI：`~/bin/finedisplay set 2 1152x648`）切换；
   CG 的公开列表看不到这些模式。实测 fps3：1152x648 HiDPI 152 / 1920x1080 HiDPI 146 / 2560x1440 HiDPI 135。
-  已装 LaunchAgent `com.local.finedisplay-apply` 在登录后自动 `finedisplay apply`。
+  一般靠 macOS 自己的持久化（WindowServer ByHost 记 IODisplayModeID）即可；`com.local.finedisplay-apply` LaunchAgent 是可选的（用它就得同步 FineDisplay 的保存项，否则会覆盖系统设置）。
 
 
 详见 [docs/hidpi/README.md](./hidpi/README.md)（含 override plist、LaunchAgent、可用模式表与用法）。
