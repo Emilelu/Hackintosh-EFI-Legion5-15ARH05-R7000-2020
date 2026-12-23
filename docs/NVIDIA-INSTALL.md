@@ -29,7 +29,7 @@
 2. 等待一次成功运行（向 `feat/r7000-vram-mode6` 推送或手动 `Run workflow` 均可触发，推送 `v*` tag 还会创建 Release）；
 3. 在该次运行的 **Artifacts** 下载 `nullmoth-nvidia-3.4.1-r7000`，解压得到 `nullmoth-nvidia-3.4.1-r7000.tar.gz` 和 `.sha256`。
 
-该 workflow 从源码编译本机修改的 `NVRM`、`NVRMFB`、`NVRMAGDC`、`NVAccel`（macOS 15 与 26）与 `NMSMN`，覆盖到固定校验的 v3.4.1 基础包（未修改的插件 / 翻译器 / NVK / 运行时沿用上游基础包），重新签名、刷新 `SHA256SUMS`、执行 `package/check_package.sh` 后打包。
+该 workflow 从源码编译本机修改的 `NVRM`、`NVRMFB`、`NVRMAGDC`、`NVAccel`（macOS 15 与 26）与 `NMSMN`，并重建隔离导出的 AIR runtime（LLVM 21.1.8），覆盖到固定校验的 v3.4.1 基础包（未修改的插件 / 翻译器 / NVK 沿用上游基础包），重新签名、刷新 `SHA256SUMS`、执行 `package/check_package.sh` 后打包。
 
 ### 方式 B：本地自行构建
 
@@ -41,7 +41,7 @@ cd nvidia-macos-driver
 bash build/ci_build_r7000_package.sh /path/to/work /path/to/out
 ```
 
-脚本会下载 NVIDIA `open-gpu-kernel-modules 620.70.06` 与上游 v3.4.1 基础包（均校验 SHA-256），编译所需 kext 并生成同样的安装包。再次构建可复用同一个 work 目录。
+脚本会下载 NVIDIA `open-gpu-kernel-modules 620.70.06`、LLVM 21.1.8 源码与上游 v3.4.1 基础包（后两者固定校验 SHA-256），编译所需 kext 与 AIR runtime 并生成同样的安装包。需要 `cmake`、`ninja`、`zstd`（可 `brew install cmake ninja zstd`；脚本会自动取 Homebrew 的 zstd，也可用 `ZSTD_INCLUDE`/`ZSTD_LIB` 指定）。再次构建可复用同一个 work 目录。
 
 ### 方式 C：上游 1401 安装器
 
