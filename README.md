@@ -1,10 +1,12 @@
-# Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H
+# Hackintosh-EFI-Legion5-15ARH05-R7000-2020
 
 > Language: [English](./README.en.md) | 中文（本页）
 
-> ⚠️ **归档分支（`legacy-igpu`，不再维护）**：本分支仅保留旧的核显（NootedRed）方案，支持 macOS 10.15–26。当前主线为 [`main`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main)：NVIDIA GTX 1650 独显直连（dGPU-only），仅支持 macOS 15 / 26，AirDrop 可用（4K 152Hz 12bit、内屏 HiDPI 等）。本分支与 main 的 BIOS 模式、config、kext 互不通用。
+> ⚠️ **归档分支（`legacy-igpu`，不再维护）**：本分支仅保留旧的核显（NootedRed）方案，支持 macOS 10.15–26。当前主线为 [`main`](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/main)：NVIDIA GTX 1650 独显直连（dGPU-only），仅支持 macOS 15 / 26，AirDrop 可用（4K 152Hz 12bit、内屏 HiDPI 等）。本分支与 main 的 BIOS 模式、config、kext 互不通用。
 
 Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H）专用 OpenCore EFI（OpenCore 1.0.9 dev），基于 SimpleKaruzi 的 EFI 深度调校，力求开箱即用。
+
+> 同代 **Ryzen 5 4600H** 与 **R7000P 2020** 的适配差异见 [docs/Models.md](./docs/Models.md)。
 
 - **支持范围**：实测 Catalina (10.15) ～ Tahoe (26)；Mojave (10.14) 为理论支持，未实测。
 - 各版本安装成果截图见 [Screenshots](./Screenshots)。
@@ -16,6 +18,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | 文档 | 内容 |
 |:---|:---|
 | [docs/Compatibility.md](./docs/Compatibility.md) | 各 macOS 版本差异速查、Wi-Fi 驱动矩阵、Tahoe 音频 |
+| [docs/Models.md](./docs/Models.md) | 机型与硬件适配（R7000 4600H / 4800H、R7000P 2020）与切换工具 |
 | [docs/KnownIssues.md](./docs/KnownIssues.md) | 已知问题与修复（Kernel Panic、蓝牙、卡顿等） |
 | [docs/Kexts.md](./docs/Kexts.md) | Kext 一览、维护须知（⚠️ 含不可更新清单）、NVMeFix 说明 |
 | [docs/Optional.md](./docs/Optional.md) | 可选优化与增强（HiDPI、内建麦克风、常用脚本等） |
@@ -26,12 +29,14 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 ## 配置文件选择
 
-仓库只保留两份 config（Big Sur 已并入默认 config）。**使用前将所选文件重命名为 `config.plist`**：
+仓库提供两份主 config（Big Sur 已并入默认 config），另附 4600H 预生成的 `config-4600H.plist`。**使用前将所选文件重命名为 `config.plist`**：
 
 | 配置文件 | 适用系统 | 关键差异 |
 |:---|:---|:---|
 | `config_Mojave2Catalina.plist` | Mojave (10.14) ～ Catalina (10.15) | 启用 `SSDT-Disable_XHC0.aml` 禁用第二 XHCI 控制器；开启 `XhciPortLimit`，无 USB 注入 kext（Catalina 可加载 AMDXHCIPreflight）；SecureBootModel = `Default`；boot-args 少 `itlwm_he=1` 与 `ipc_control_port_options=0` |
 | `config.plist`（默认） | Big Sur (11.x) ～ Tahoe (26.x) | 预生成 `USBMap.kext` 全版本注入；开启 `XhciPortLimit`；`AMDXHCIPreflight` 接管 xHCI 预初始化；SecureBootModel = `Disabled` |
+
+> 4600H（6 核）请使用预生成的 `EFI/OC/config-4600H.plist`（重命名为 `config.plist`），或运行 `python3 tools/set-model.py EFI/OC/config.plist --cpu 4600H`，详见 [docs/Models.md](./docs/Models.md)。
 
 > 出厂盘位（GPP1）的处理：macOS 11（Big Sur）由默认启用的 `PC611ProbeLegacy.kext`、macOS 12–26 由 `PC611Probe.kext` 自研修复 MSI-X；10.14–10.15 该盘不可用（也不会触发 panic）；`SSDT-Disable_NVMe_GPP1.aml` 在两份 config 中均已默认关闭，仅当确需屏蔽盘位时手动开启。
 
@@ -81,14 +86,16 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 ## 硬件配置
 
+以下为实测机（R7000 2020，4800H + GTX 1650 + 换屏 LQ156T1JW05）；4600H 与 R7000P 2020 的差异见 [docs/Models.md](./docs/Models.md)。
+
 | 组件 | 型号 / 名称 | 备注 |
 |:---|:---|:---|
 | 主板 | LENOVO LNVNB161216 | AMD 平台笔记本（海外对应机型：Lenovo Legion 5 15ARH05） |
 | BIOS | EUCN41WW (2023-09-20) | UEFI，Secure Boot 已在 BIOS 内禁用 |
 | CPU | AMD Ryzen 7 4800H (Renoir) | 8 核心 16 线程 |
-| 独立显卡 | NVIDIA GeForce GTX 1650 | macOS 无官方驱动，日常使用已通过 `SSDT-Disable_GPU_GPP0.aml` 屏蔽；社区驱动见 [main 分支](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main)：NVIDIA GTX 1650 独显直连，仅支持 macOS 15 / 26，AirDrop 可用（4K 152Hz 12bit、内屏 HiDPI、亮度），驱动分支 `feat/r7000-vram-mode6` |
+| 独立显卡 | NVIDIA GeForce GTX 1650 | macOS 无官方驱动，日常使用已通过 `SSDT-Disable_GPU_GPP0.aml` 屏蔽；社区驱动见 [main 分支](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/main)：NVIDIA GTX 1650 独显直连，仅支持 macOS 15 / 26，AirDrop 可用（4K 152Hz 12bit、内屏 HiDPI、亮度），驱动分支 `feat/r7000-vram-mode6` |
 | 核显 | AMD Radeon(TM) Graphics (Renoir) | 已通过 UMAF 解锁并将显存设为 4G（NootedRed 最低 512M，建议 ≥1G） |
-| 内建显示器 | LQ156T1JW05 | 2560x1440 @ 165Hz，连接核显（自行更换），EDID 已注入 config |
+| 内建显示器 | LQ156T1JW05 | 2560x1440 @ 165Hz，连接核显（自行更换）；EDID 已从默认 config 移除，按实机面板自行注入，见 [docs/Models.md](./docs/Models.md) |
 | 有线网卡 | Realtek RTL8168/8111 | 设备 ID `10EC-8168` |
 | 无线网卡 | Intel Wi-Fi 6 AX200 | 设备 ID `8086-2723` |
 | 蓝牙 | Intel Wireless Bluetooth | 设备 ID `8087-0029`；AirPods 无声与 HID 设备连接问题均已修复（见 [KnownIssues.md](./docs/KnownIssues.md#2-intel-蓝牙连接-airpods-无声已修复)） |
@@ -110,7 +117,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | IntelBluetoothFirmware 第三方 fork（修复 HID 连接，勿用官方版） | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
 | nullmoth/nvidia-macos-driver：NVIDIA 社区驱动（Turing 及更新；新主分支 main 采用独显直连方案） | <https://github.com/nullmoth/nvidia-macos-driver> |
 | ↳ 驱动分支 `feat/r7000-vram-mode6` 与上游 PR #804（DSC/HBR2、RM vblank fallback、文档） | <https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6> · <https://github.com/nullmoth/nvidia-macos-driver/pull/804> |
-| ↳ 主分支 main（NVIDIA GTX 1650 独显直连，macOS 15 / 26） | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main> |
+| ↳ 主分支 main（NVIDIA GTX 1650 独显直连，macOS 15 / 26） | <https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/main> |
 
 ## 后记
 

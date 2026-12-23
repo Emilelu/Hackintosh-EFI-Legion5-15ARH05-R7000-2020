@@ -9,7 +9,7 @@
 - `one-key-hidpi-mod`：仅兼容 Ventura 及以下。
 - `BetterDisplay`：适配 Sonoma 及以上（激活工具：<https://macked.app/tools/betterdisplay.php>），运行时可能轻微卡顿。
 - **区别于一键工具的手动开启显示器 HiDPI 教程**（远景帖）：<https://bbs.pcbeta.com/forum.php?mod=viewthread&tid=1950179>
-- **内屏 HiDPI（NVIDIA 独显路线）**：仅适用于新主分支 [main](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main)，见 [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/main/docs/hidpi/README.md)；本旧分支不使用 NVIDIA 驱动。
+- **内屏 HiDPI（NVIDIA 独显路线）**：仅适用于新主分支 [main](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/main)，见 [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/blob/main/docs/hidpi/README.md)；本旧分支不使用 NVIDIA 驱动。
 
 ## 常用脚本
 
@@ -53,6 +53,6 @@ OpenCore **没有**「记住上次启动」的开关，能做的只有「设定�
 
 [Maclator](https://github.com/linuxkid473/maclator) 是"反向 Rosetta"：把真正的 arm64 用户态（dyld 与 arm64e dyld 共享缓存，由你自行从 Apple 服务器下载）与 arm64 Mach-O 一起加载，用解释器 + x86-64 JIT 执行，系统调用交给 x86-64 宿主内核，Metal 调用可桥接到宿主 GPU。属实验性研究项目，注意：
 
-- 作者按 **Intel Mac** 设计，并在 Intel Core i5-4440 + macOS 26.7 上验证；本分支是 AMD 核显旧方案，未验证（JIT 与 Metal 桥在本机能否工作需自测；NVIDIA 主分支上的实测记录见 [main 的 Optional](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/main/docs/Optional.md)）；
+- 作者按 **Intel Mac** 设计，并在 Intel Core i5-4440 + macOS 26.7 上验证；本分支是 AMD 核显旧方案，未验证（JIT 与 Metal 桥在本机能否工作需自测；NVIDIA 主分支上的实测记录见 [main 的 Optional](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/blob/main/docs/Optional.md)）；
 - 需 macOS 26 宿主、Xcode 命令行工具与 Rust 工具链，约 10 GB 空闲磁盘，首次还要下载约 5.5 GB 的 arm64e dyld 共享缓存；
 - 已跑通 arm64 命令行工具、小型 AppKit 应用、VS Code 与 Chromium（含 GPU 加速）；音频、多数 IOKit 硬件、沙盒应用与 `CAMetalLayer` 类应用尚不支持。

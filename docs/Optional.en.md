@@ -9,7 +9,7 @@
 - `one-key-hidpi-mod`: compatible with Ventura and below only.
 - `BetterDisplay`: Sonoma and above (activation tool: <https://macked.app/tools/betterdisplay.php>); may stutter slightly while running.
 - **Manual display-HiDPI tutorial (no one-key tools)** — pcbeta thread: <https://bbs.pcbeta.com/forum.php?mod=viewthread&tid=1950179>
-- **Internal HiDPI (NVIDIA dGPU route)**: applies to the new [main](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main) branch only — see [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/main/docs/hidpi/README.md); this old branch does not use the NVIDIA driver.
+- **Internal HiDPI (NVIDIA dGPU route)**: applies to the new [main](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/main) branch only — see [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/blob/main/docs/hidpi/README.md); this old branch does not use the NVIDIA driver.
 
 ## Essential community scripts
 
@@ -53,6 +53,6 @@ Try [CompositorPacer](https://github.com/githubzijian/CompositorPacer): an invis
 
 [Maclator](https://github.com/linuxkid473/maclator) is a "reverse Rosetta": it loads the real arm64 userland (dyld plus the arm64e dyld shared cache, downloaded by you from Apple's servers) together with an arm64 Mach-O and runs the arm64 code with an interpreter plus an x86-64 JIT; syscalls go to the x86-64 host kernel and Metal calls can be bridged to the host GPU. It is an experimental research project — note:
 
-- It is designed for and verified on **Intel Macs** (Core i5-4440 + macOS 26.7); this branch is the old AMD iGPU setup and is untested (whether the JIT and Metal bridge work here is up to you; see the measured notes on the NVIDIA main branch in [main's Optional](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/main/docs/Optional.en.md));
+- It is designed for and verified on **Intel Macs** (Core i5-4440 + macOS 26.7); this branch is the old AMD iGPU setup and is untested (whether the JIT and Metal bridge work here is up to you; see the measured notes on the NVIDIA main branch in [main's Optional](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/blob/main/docs/Optional.en.md));
 - Requires a macOS 26 host, Xcode Command Line Tools and a Rust toolchain, about 10 GB of free disk, plus a one-time ≈5.5 GB download of the arm64e dyld shared cache;
 - arm64 CLI tools, a small AppKit app, VS Code and Chromium (with GPU acceleration) are reported working; audio, most IOKit hardware, sandboxed apps and `CAMetalLayer`-based apps are not.

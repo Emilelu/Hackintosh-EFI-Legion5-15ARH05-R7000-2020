@@ -1,10 +1,12 @@
-# Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H
+# Hackintosh-EFI-Legion5-15ARH05-R7000-2020
 
 > Language: English (this page) | [中文](./README.md)
 
-> ⚠️ **Archived branch (`legacy-igpu`, no longer maintained)**: this branch keeps only the old iGPU (NootedRed) setup, supporting macOS 10.15–26. The current mainline is [`main`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main): NVIDIA GTX 1650 discrete-only (dGPU-only), macOS 15 / 26 only, AirDrop working (4K 152Hz 12-bit, internal HiDPI, etc.). BIOS mode, config and kexts are not interchangeable with main.
+> ⚠️ **Archived branch (`legacy-igpu`, no longer maintained)**: this branch keeps only the old iGPU (NootedRed) setup, supporting macOS 10.15–26. The current mainline is [`main`](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/main): NVIDIA GTX 1650 discrete-only (dGPU-only), macOS 15 / 26 only, AirDrop working (4K 152Hz 12-bit, internal HiDPI, etc.). BIOS mode, config and kexts are not interchangeable with main.
 
 OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold internationally as the Lenovo Legion 5 15ARH05, AMD Ryzen 7 4800H) — OpenCore 1.0.9 dev, deeply tuned from SimpleKaruzi's EFI, aiming to work out of the box.
+
+> The **Ryzen 5 4600H** variant and the **R7000P 2020** differences are covered in [docs/Models.en.md](./docs/Models.en.md).
 
 - **Supported range**: tested Catalina (10.15) – Tahoe (26); Mojave (10.14) is theoretically supported, untested.
 - Installation screenshots per macOS version: [Screenshots](./Screenshots).
@@ -16,6 +18,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 | Doc | Content |
 |:---|:---|
 | [docs/Compatibility.en.md](./docs/Compatibility.en.md) | macOS version differences at a glance, Wi-Fi driver matrix, Tahoe audio |
+| [docs/Models.en.md](./docs/Models.en.md) | Models and hardware coverage (R7000 4600H / 4800H, R7000P 2020) and the switching tool |
 | [docs/KnownIssues.en.md](./docs/KnownIssues.en.md) | Known issues & fixes (Kernel Panic, Bluetooth, stuttering, etc.) |
 | [docs/Kexts.en.md](./docs/Kexts.en.md) | Kext overview, maintenance notes (⚠️ includes a must-not-update list), NVMeFix notes |
 | [docs/Optional.en.md](./docs/Optional.en.md) | Optional enhancements (HiDPI, built-in microphone, essential scripts, etc.) |
@@ -26,12 +29,14 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 
 ## Choosing a config
 
-The repository ships only two configs (Big Sur has been folded into the default one). **Rename the chosen file to `config.plist` before use**:
+The repository ships two main configs (Big Sur has been folded into the default one), plus a pre-generated `config-4600H.plist` for the 4600H. **Rename the chosen file to `config.plist` before use**:
 
 | Config | Applies to | Key differences |
 |:---|:---|:---|
 | `config_Mojave2Catalina.plist` | Mojave (10.14) – Catalina (10.15) | Enables `SSDT-Disable_XHC0.aml` to disable the second XHCI controller; `XhciPortLimit` on, no USB injection kext (AMDXHCIPreflight loads from Catalina); SecureBootModel = `Default`; boot-args omit `itlwm_he=1` and `ipc_control_port_options=0` |
 | `config.plist` (default) | Big Sur (11.x) – Tahoe (26.x) | Pre-generated `USBMap.kext` injection for all versions; `XhciPortLimit` on; `AMDXHCIPreflight` xHCI pre-initialisation; SecureBootModel = `Disabled` |
+
+> For the 4600H (6-core) use the pre-generated `EFI/OC/config-4600H.plist` (rename it to `config.plist`), or run `python3 tools/set-model.py EFI/OC/config.plist --cpu 4600H`; see [docs/Models.en.md](./docs/Models.en.md).
 
 > Factory drive slot (GPP1): macOS 11 (Big Sur) is handled by the default-enabled `PC611ProbeLegacy.kext`, macOS 12–26 by `PC611Probe.kext` (self-developed MSI-X fix); on 10.14–10.15 the drive is unusable (but does not panic). `SSDT-Disable_NVMe_GPP1.aml` is disabled by default in both configs — enable it manually only if you truly need the slot blocked.
 
@@ -81,14 +86,16 @@ The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_opt
 
 ## Hardware
 
+Below is the test machine (R7000 2020, 4800H + GTX 1650 + swapped LQ156T1JW05); for the 4600H and R7000P 2020 differences see [docs/Models.en.md](./docs/Models.en.md).
+
 | Component | Model / Name | Notes |
 |:---|:---|:---|
 | Mainboard | LENOVO LNVNB161216 | AMD-platform laptop (international model: Lenovo Legion 5 15ARH05) |
 | BIOS | EUCN41WW (2023-09-20) | UEFI, Secure Boot disabled in BIOS setup |
 | CPU | AMD Ryzen 7 4800H (Renoir) | 8 cores / 16 threads |
-| Discrete GPU | NVIDIA GeForce GTX 1650 | No official macOS driver; daily use keeps it blocked via `SSDT-Disable_GPU_GPP0.aml`. The community driver lives on the [main branch](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main): NVIDIA GTX 1650 discrete-only, macOS 15 / 26 only, AirDrop working (4K 152Hz 12-bit, internal HiDPI, brightness), driver branch `feat/r7000-vram-mode6` |
+| Discrete GPU | NVIDIA GeForce GTX 1650 | No official macOS driver; daily use keeps it blocked via `SSDT-Disable_GPU_GPP0.aml`. The community driver lives on the [main branch](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/main): NVIDIA GTX 1650 discrete-only, macOS 15 / 26 only, AirDrop working (4K 152Hz 12-bit, internal HiDPI, brightness), driver branch `feat/r7000-vram-mode6` |
 | iGPU | AMD Radeon(TM) Graphics (Renoir) | Unlocked via UMAF with VRAM set to 4G (NootedRed needs at least 512M, ≥1G recommended) |
-| Internal display | LQ156T1JW05 | 2560x1440 @ 165Hz, wired to the iGPU (swapped by the author); EDID injected into the config |
+| Internal display | LQ156T1JW05 | 2560x1440 @ 165Hz, wired to the iGPU (swapped by the author); EDID removed from the default config — inject your own panel's EDID, see [docs/Models.en.md](./docs/Models.en.md) |
 | Ethernet | Realtek RTL8168/8111 | Device ID `10EC-8168` |
 | Wi-Fi | Intel Wi-Fi 6 AX200 | Device ID `8086-2723` |
 | Bluetooth | Intel Wireless Bluetooth | Device ID `8087-0029`; both the AirPods no-sound and HID connection issues are fixed (see [KnownIssues.en.md](./docs/KnownIssues.en.md#2-intel-bluetooth-airpods-no-sound-fixed)) |
@@ -110,7 +117,7 @@ The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_opt
 | IntelBluetoothFirmware third-party fork (fixes HID connections; do not use the official build) | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
 | nullmoth/nvidia-macos-driver: NVIDIA community driver (Turing and newer; the new main branch uses the dGPU-only setup) | <https://github.com/nullmoth/nvidia-macos-driver> |
 | ↳ driver branch `feat/r7000-vram-mode6` and upstream PR #804 (DSC/HBR2, RM vblank fallback, docs) | <https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6> · <https://github.com/nullmoth/nvidia-macos-driver/pull/804> |
-| ↳ main branch (NVIDIA GTX 1650 dGPU-only, macOS 15 / 26) | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main> |
+| ↳ main branch (NVIDIA GTX 1650 dGPU-only, macOS 15 / 26) | <https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/main> |
 
 ## Afterword
 

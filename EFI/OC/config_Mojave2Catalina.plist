@@ -258,20 +258,6 @@
 				AQ==
 				</data>
 			</dict>
-			<key>PciRoot(0x0)/Pci(0x8,0x1)/Pci(0x0,0x0)</key>
-			<dict>
-				<key>AAPL00,override-no-connect</key>
-				<data>
-				AP///////wBNEHQVAAAAAAogAQSlIhN4Aw+VrlJDsCYP
-				UFQAAAABAQEBAQEBAQEBAQEBAQEBY2MAoKCgd1AwIDUA
-				WMIQAAAYAAAA/QwwpQMDRgEKICAgICAgAAAAEAAAAAAA
-				AAAAAAAAAAAAAAAA/ABMUTE1NlQxSlcwNQogAfhwIHkC
-				ACIAKCmtCoT/CZ8ALwAfAJ8FdgACAAQA3OEDBP8JnwAv
-				AB8AnwV2AAIABAArAAwnADykAAAnADA7AAAAAAAAAAAA
-				AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-				AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+ZA=
-				</data>
-			</dict>
 		</dict>
 		<key>Delete</key>
 		<dict/>
