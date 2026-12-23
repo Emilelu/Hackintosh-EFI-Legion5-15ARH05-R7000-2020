@@ -25,6 +25,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 | [docs/NVIDIA-INSTALL.md](./docs/NVIDIA-INSTALL.md) | NVIDIA driver installation guide (GitHub Actions package, manual install, verify, uninstall, updates; Chinese) |
 | [docs/hidpi/README.md](./docs/hidpi/README.md) | Internal hidden HiDPI modes (override plist + FineDisplay, Chinese) |
 | [docs/Sleep.en.md](./docs/Sleep.en.md) | Sleep & wake: verified final solution and survey |
+| [docs/Bluetooth.en.md](./docs/Bluetooth.en.md) | Dual-boot Bluetooth: importing Windows pairing keys into macOS (how it works, formats, caveats) |
 
 > Core docs exist in both languages: [README.md](./README.md) and `docs/*.en.md`, with a language switcher on each page; the NVIDIA and HiDPI docs are currently Chinese only.
 

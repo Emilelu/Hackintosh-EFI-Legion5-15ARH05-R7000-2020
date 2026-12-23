@@ -25,6 +25,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | [docs/NVIDIA-INSTALL.md](./docs/NVIDIA-INSTALL.md) | NVIDIA 驱动安装指南（Actions 自动构建包、手动安装、验证、卸载与更新） |
 | [docs/hidpi/README.md](./docs/hidpi/README.md) | 内屏隐藏 HiDPI 模式（override plist + FineDisplay） |
 | [docs/Sleep.md](./docs/Sleep.md) | 睡眠与唤醒：已验证的最终方案与调查记录 |
+| [docs/Bluetooth.md](./docs/Bluetooth.md) | 双系统蓝牙：Windows 配对密钥导入 macOS（原理、格式、安全注意） |
 
 > 核心文档均有英文版：[README.en.md](./README.en.md) 与 `docs/*.en.md`，各页顶部可互切；NVIDIA 与 HiDPI 说明目前为中文。
 
