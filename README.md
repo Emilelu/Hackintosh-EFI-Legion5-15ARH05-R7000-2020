@@ -7,6 +7,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 - **支持范围**：**macOS 15 Sequoia 与 macOS 26 Tahoe**（仅这两个大版本；不支持 10.15–14，也不使用核显 / NootedRed）。
 - **AirDrop 可用**：Wi-Fi 使用 ForbiddenItlwm（AWDL）+ BTLEAdvFixup，当前 boot-args 已包含 AWDL 共存调优。
 - **已知遗留问题**：偶发 kernel panic，**疑似与 PCIe 设备中断相关，尚未确认**，仍在长期排查中，见 [docs/KnownIssues.md](./docs/KnownIssues.md)。
+- **已知限制**：关闭 SIP 后无法完成系统更新；要更新必须恢复 SIP，但恢复后 NVIDIA 显卡驱动会失效，详见 [docs/KnownIssues.md](./docs/KnownIssues.md)。
 - 旧核显（NootedRed）方案保留在 [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/legacy-igpu) 分支，支持 macOS 10.15–26，**已归档、不再维护**。
 - 安装成果截图见 [Screenshots](./Screenshots)（Sequoia / Tahoe）。
 
@@ -21,6 +22,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | [docs/Kexts.md](./docs/Kexts.md) | Kext 一览、版本与维护须知（含不可更新清单）、PC611Probe 说明 |
 | [docs/Optional.md](./docs/Optional.md) | 可选优化与增强（HiDPI、启动菜单、内建麦克风、常用脚本等） |
 | [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md) | NVIDIA 驱动、外接 4K 152Hz 12bit、内屏 HiDPI、亮度、已知限制 |
+| [docs/NVIDIA-INSTALL.md](./docs/NVIDIA-INSTALL.md) | NVIDIA 驱动安装指南（Actions 自动构建包、手动安装、验证、卸载与更新） |
 | [docs/hidpi/README.md](./docs/hidpi/README.md) | 内屏隐藏 HiDPI 模式（override plist + FineDisplay） |
 | [docs/Sleep.md](./docs/Sleep.md) | 睡眠与唤醒：已验证的最终方案与调查记录 |
 
@@ -39,7 +41,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 本 EFI 只负责 OpenCore 侧配置（boot-args、SIP、`IONDRVSupport` block、`NMTrust` 等），NVIDIA 驱动本体需另外安装：
 
-- 驱动仓库：[Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) 分支 `feat/r7000-vram-mode6`（基于 [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver)，上游 PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804)），改动与测量见 [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md)。
+- 驱动仓库：[Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) 分支 `feat/r7000-vram-mode6`（基于 [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver)，上游 PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804)），改动与测量见 [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md)；完整安装步骤见 [docs/NVIDIA-INSTALL.md](./docs/NVIDIA-INSTALL.md)，自动构建见驱动仓库 [Actions workflow](https://github.com/Emilelu/nvidia-macos-driver/blob/feat/r7000-vram-mode6/.github/workflows/build-r7000-package.yml)。
 - 驱动 kext 安装到 `/Library/Extensions`（由 1401 app 或驱动仓库 `install.sh` 完成，**不要**从 `EFI/OC/Kexts` 注入）；`NMTrust.kext` 在 Tahoe 上保持代码签名开启，仅放行驱动文件。
 - 引导菜单中的 `1401: Remove NVIDIA driver`、`1401: Start once without NVIDIA driver`（`NullMothSafe.efi`）用于卸载驱动或单次不加载驱动启动；`OpenShell.efi` + `startup.nsh` 可导出 ACPIVIEW dump。
 - `nvrmfb_vram_sysmem=6` 由 macOS 侧 LaunchDaemon `com.emilelu.nvaccel-wait.plist` 设置（不在本 EFI 仓库内）。
@@ -47,16 +49,14 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 ## BIOS 设置
 
 - **关闭 Switchable Graphics / 设为独显直连（Discrete Graphics）**
-- **开启 Above 4G Decoding**，**关闭 CSM**
 - **关闭 Secure Boot**；AMD SVM 与 TPM 可选关闭（不影响使用）
-- UMA Frame Buffer Size 可保持 ≥ 1G（本分支不使用核显）
 
 ## 配置说明
 
 仓库只保留一份 `config.plist`（适用于 macOS 15 / 26；旧版 `config_Mojave2Catalina.plist` 在 `legacy-igpu` 分支）：
 
 - SMBIOS 已清空，首次使用请用 OCAT 生成。
-- `csr-active-config = 0x77`（Data `77000000`）：当前实测配置，会降低 SIP 保护，请知悉。
+- `csr-active-config = 0x77`（Data `77000000`）：当前实测配置，会降低 SIP 保护并导致系统无法更新；更新前需恢复 SIP（此时显卡驱动失效），更新后再切回，详见 [docs/KnownIssues.md](./docs/KnownIssues.md)。
 - `Kernel → Block` 启用 `com.apple.iokit.IONDRVSupport`（Exclude），避免固件帧缓冲占用 display index 0。
 - `Misc → Security → ScanPolicy = 0`（不限制文件系统，Windows/Linux 也会出现在菜单）；`Timeout = 5`，`ShowPicker = true`，`AllowSetDefault = true`（选择器中 `Ctrl+Enter` 设为默认项）。
 - 引导器：OpenCanopy（`PickerMode = External`）+ `HfsPlus` / `OpenRuntime` / `btrfs_x64` / `OpenLinuxBoot` / `ResetNvramEntry` / `ToggleSipEntry`。
@@ -147,7 +147,8 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | IntelBluetoothFirmware 第三方 fork（修复 HID） | [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) |
 | BlueToolFixup 修复版（AirPods A2DP） | [hexxyan/BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) |
 | USB 预生成映射思路（win10Q） | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
-| AMDXHCIPreflight / NMTrust | 本机定制（`com.emilelu.*`）/ NullMoth 驱动生态 |
+| AMDXHCIPreflight（Renoir xHCI 预初始化） | [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) |
+| NMTrust | NullMoth 驱动生态（Tahoe 代码签名放行） |
 
 ## 后记
 

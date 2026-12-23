@@ -15,32 +15,39 @@
 
 > If you hit a panic, please attach the panic report and the scenario in an Issue. Nothing here is claimed as "fixed" yet.
 
+### 2. System updates fail with SIP disabled (mutually exclusive with the NVIDIA driver; unresolved)
+
+- **Symptom**: to load the NVIDIA driver, `csr-active-config = 0x77` (SIP disabled / relaxed) is used. In this state macOS system updates cannot complete.
+- **To update**: SIP must be re-enabled first (set `csr-active-config` back to an SIP-enabled value and make sure the NVIDIA driver is not loaded during the update); however, **once SIP is re-enabled the NVIDIA GPU driver stops working** (the driver cannot load).
+- **After the update**: switch back to the SIP-disabled configuration (`77000000`) and re-enable the NVIDIA driver to get graphics back.
+- In short, system updates and a working NVIDIA driver are currently mutually exclusive; this is a known limitation of the driver's SIP-disabled requirement, pending an upstream fix.
+
 ## Fixed / historical issues
 
-### 2. macOS Tahoe 26.4+ boot kernel panic (fixed)
+### 3. macOS Tahoe 26.4+ boot kernel panic (fixed)
 
 The first boot after a normal shutdown or restart very likely panics and needs one forced reboot. Root cause: in Darwin 25.4.0 the offset of the kernel-thread TSC check instruction moved from 0x488 to 0x490, so the old AMD kernel patch mask missed it and the patch did not apply. Updating the AMD kernel patch fixes it completely.
 > Details: [AMD_Vanilla PR #215](https://github.com/AMD-OSX/AMD_Vanilla/pull/215)
 
-### 3. Intel Bluetooth + AirPods no sound (fixed)
+### 4. Intel Bluetooth + AirPods no sound (fixed)
 
 When macOS `bluetoothd` sets up the A2DP channel it reads the Bluetooth hardware clock (HCI Read Clock); Intel cards cannot answer or answer slowly, and after a timeout macOS drops the audio channel — "connected but silent". This EFI bundles the fixed `BlueToolFixup.kext` (v2.7.3) and adds `-btlfxa2dpcheck`.
 > Verified on Tahoe 26.4.1 + AX200 + AirPods Pro 2. Details: [pcbeta thread](https://bbs.pcbeta.com/viewthread-2068319-1-1.html), [BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP)
 >
 > ⚠️ The bundled BlueToolFixup is a **modified build**; do not replace it with the official one — see [Kexts.en.md](./Kexts.en.md#kexts-that-must-not-follow-upstream-updates).
 
-### 4. Intel Bluetooth HID devices cannot connect (fixed)
+### 5. Intel Bluetooth HID devices cannot connect (fixed)
 
 Bluetooth HID devices (mouse, keyboard, etc.) pair but fail to connect. Switching the Intel Bluetooth drivers to the 2.5.2 third-party fork of [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware), with the fixed BlueToolFixup 2.7.3 and `-btlfxa2dpcheck`, fixes it.
 > BLE advertising / IRK on this branch is handled by `BTLEAdvFixup` 0.9.14; `IntelBTPatcher.kext` hooks the same function as BTLEAdvFixup and has been **removed** (do not re-enable it).
 >
 > ⚠️ IntelBluetoothFirmware is a **third-party fork**; do not replace it with the official build — see [Kexts.en.md](./Kexts.en.md#kexts-that-must-not-follow-upstream-updates).
 
-### 5. Occasional boot hang (historical issue of the old setup)
+### 6. Occasional boot hang (historical issue of the old setup)
 
 An occasional hang during boot on the old iGPU setup: press any key to resume, or force a reboot. The old branch suspected the AMD dual XHCI controller; it used a pre-generated USB map (`USBMap.kext`). This branch additionally uses `AMDXHCIPreflight` 3.1.1 (Renoir xHCI pre-initialisation). If it still happens, recover as above and keep the logs.
 
-### 6. macOS Tahoe stutter (Spotlight indexing)
+### 7. macOS Tahoe stutter (Spotlight indexing)
 
 A common cause of Finder / context-menu / app-launch stutter on Tahoe is the Spotlight indexer (`mds`). Mitigations:
 

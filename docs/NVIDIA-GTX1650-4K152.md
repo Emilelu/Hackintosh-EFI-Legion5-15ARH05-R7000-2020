@@ -11,7 +11,7 @@
   与 `620-rm-vblank-fallback.patch`，以及 NVRM 的 `-mfunction-return=keep` + `___x86_return_thunk`
   链接修正、NBCI `_DSM` Arg4 用 Buffer 等提交）。
 - 驱动 kext（`NVRM`、`NVAccel`、`NVRMFB`、`NVRMAGDC`）安装到 `/Library/Extensions`，由 1401 app 或驱动仓库 `install.sh` 安装/重建 AuxKC；**不要**从 `EFI/OC/Kexts` 注入。
-- 本 EFI 负责 OpenCore 侧设置：`csr-active-config = 0x77`（Data `77000000`，当前实测值；驱动仓库 README 给出的测试值为 `430A0000`，改动前请自行验证）、`IONDRVSupport` block、`NMTrust.kext`、boot-args 与 `NullMothSafe.efi` 恢复入口。
+- 本 EFI 负责 OpenCore 侧设置：`csr-active-config = 0x77`（Data `77000000`，当前实测值；驱动仓库 README 给出的测试值为 `430A0000`，改动前请自行验证）、`IONDRVSupport` block、`NMTrust.kext`、boot-args 与 `NullMothSafe.efi` 恢复入口。关闭 SIP 会导致系统更新无法完成；更新前需恢复 SIP（此时 NVIDIA 驱动失效），更新后再切回关闭 SIP，见 [KnownIssues.md](./KnownIssues.md)。
 - 详见驱动仓库 `docs/R7000-TU117-4K152-DSC-VBLANK.md`。
 
 ## boot-args 关键项（config.plist → NVRAM → 7C436110-… → boot-args）

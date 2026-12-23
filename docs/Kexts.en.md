@@ -14,7 +14,7 @@
 | | `ForgedInvariant` | 1.5.0 | TSC invariant fix |
 | | `AppleMCEReporterDisabler` | 1.2 | Disables MCE reporting, avoids AMD-platform kernel panics |
 | | `RestrictEvents` | 1.1.6 | CPU name and related fixes (with `revpatch=sbvmm,cpuname`) |
-| Display | `AMDXHCIPreflight` | 3.1.1 | custom `com.emilelu`, Renoir (1022:1639) xHCI pre-initialisation handed to the Apple driver; debug flags `-amdxhci_*` |
+| Display | `AMDXHCIPreflight` | 3.1.1 | [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) self-developed Renoir (1022:1639) xHCI pre-initialisation handed to the Apple driver; debug flags `-amdxhci_*` |
 | | `BrightnessKeys` | 1.0.3 | Brightness hotkeys |
 | Audio | `AppleALC` | 1.9.8 | Audio codec (`alcid=101`) |
 | | `SimpleHDA` | 1.0.4 | Restores AppleHDA removed in Tahoe (MinKernel 25.0.0) |
@@ -48,8 +48,8 @@ These kexts are modified, third-party forks or custom builds for this machine; *
 | `BlueToolFixup.kext` 2.7.3 | Fix build from [BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) with the A2DP clock-read patch; the official build lacks it and AirPods go silent again (the companion `-btlfxa2dpcheck` stops helping) |
 | `IntelBluetoothFirmware.kext` 2.5.2 | Third-party fork from [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) fixing HID connections; only follow that fork |
 | `ForbiddenItlwm-*.kext` / `BTLEAdvFixup-*.kext` 0.8.0 / 0.9.14 | Per-macOS-version AWDL / AirDrop builds from [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm); each macOS version needs its matching build — update the whole set |
-| `PC611Probe.kext` 1.2.9 | custom build for this machine from [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) (following the PC711Probe approach) |
-| `AMDXHCIPreflight.kext` 3.1.1 | custom `com.emilelu` xHCI preflight kext, no upstream release |
+| `PC611Probe.kext` 1.2.9 | custom self-developed build for this machine from [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) |
+| `AMDXHCIPreflight.kext` 3.1.1 | self-developed xHCI preflight kext from [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) |
 | `NMTrust.kext` 1.0.0 | NullMoth driver-ecosystem companion (Tahoe code-signing allowlist); update together with the driver |
 | `USBWakeFixup.kext` 1.0 | [osy/USBWakeFixup](https://github.com/osy/USBWakeFixup), paired with `SSDT-USBW.aml` |
 | `USBMap.kext` 1.1 | **pre-generated map for this machine** exported from USBToolBox, not an upstream release |

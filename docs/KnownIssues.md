@@ -15,32 +15,39 @@
 
 > 如果你遇到 panic，欢迎带上 panic 报告与触发场景提交 Issue；目前不宣称任何“已修复”结论。
 
+### 2. 关闭 SIP 后无法更新系统（与 NVIDIA 驱动互斥，暂无解）
+
+- **现象**：为加载 NVIDIA 驱动，当前 `csr-active-config = 0x77`（关闭 / 放宽 SIP）。在该状态下 macOS 系统更新无法完成。
+- **要更新系统**：必须先把 SIP 恢复开启（把 `csr-active-config` 改回开启 SIP 的配置，并确保更新时不加载 NVIDIA 驱动）；但**恢复 SIP 后 NVIDIA 显卡驱动会失效**（驱动无法加载）。
+- **更新完成后**：需要再改回关闭 SIP 的配置（`77000000`）并重新启用 NVIDIA 驱动，显卡功能才会恢复。
+- 也就是说目前「系统更新」与「NVIDIA 驱动可用」不能同时满足；这是驱动依赖关闭 SIP 带来的已知限制，待上游驱动改进。
+
 ## 已修复 / 历史问题
 
-### 2. macOS Tahoe 26.4+ 启动 Kernel Panic（已修复）
+### 3. macOS Tahoe 26.4+ 启动 Kernel Panic（已修复）
 
 正常关机或重启后首次引导大概率触发 Kernel Panic，需强制重启一次。根因：Darwin 25.4.0 中内核线程 TSC 检查指令的偏移量由 0x488 移至 0x490，旧版 AMD 内核补丁的匹配掩码无法命中，补丁未生效。更新 AMD 内核补丁后彻底解决。
 > 详情：[AMD_Vanilla PR #215](https://github.com/AMD-OSX/AMD_Vanilla/pull/215)
 
-### 3. Intel 蓝牙连接 AirPods 无声（已修复）
+### 4. Intel 蓝牙连接 AirPods 无声（已修复）
 
 macOS 的 `bluetoothd` 在建立 A2DP 通道时会读取蓝牙硬件时钟（HCI Read Clock），Intel 网卡无法支持或响应缓慢，超时后系统直接切断音频通道，表现为“已连接但无声音”。本 EFI 已集成修复版 `BlueToolFixup.kext` (v2.7.3) 并添加 `-btlfxa2dpcheck` 启动参数。
 > 已在 Tahoe 26.4.1 + AX200 + AirPods Pro 2 上验证。详情：[远景论坛帖子](https://bbs.pcbeta.com/viewthread-2068319-1-1.html)、[BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP)
 >
 > ⚠️ 本 EFI 内置的 BlueToolFixup 为**修改版**，请勿替换为官方版本，详见 [Kexts.md](./Kexts.md#不能跟随官方更新的-kext)。
 
-### 4. Intel 蓝牙 HID 设备无法连接（已解决）
+### 5. Intel 蓝牙 HID 设备无法连接（已解决）
 
 蓝牙 HID 设备（鼠标、键盘等）配对后无法连接。随 Intel 蓝牙驱动整体换用 [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) 第三方 fork 的 2.5.2 解决，配合修复版 BlueToolFixup 2.7.3 与 `-btlfxa2dpcheck`。
 > 本分支的蓝牙 LE 广播 / IRK 由 `BTLEAdvFixup` 0.9.14 处理；`IntelBTPatcher.kext` 与 BTLEAdvFixup hook 同一函数，**已移除**（不得再启用）。
 >
 > ⚠️ IntelBluetoothFirmware 为**第三方 fork**，请勿替换为官方版本，详见 [Kexts.md](./Kexts.md#不能跟随官方更新的-kext)。
 
-### 5. 引导加载偶发卡住（旧方案历史问题）
+### 6. 引导加载偶发卡住（旧方案历史问题）
 
 旧核显方案全版本偶发：系统加载过程中偶尔卡住，可先按键盘任意键恢复引导，无效则强制重启。旧分支普遍怀疑与 AMD 双 XHCI 控制器的不稳定有关，已改用预生成 USB 映射（`USBMap.kext`）。本分支进一步启用 `AMDXHCIPreflight` 3.1.1（Renoir xHCI 预初始化）；如仍遇到，按上述方式恢复并保留日志。
 
-### 6. macOS Tahoe 系统卡顿（Spotlight 索引）
+### 7. macOS Tahoe 系统卡顿（Spotlight 索引）
 
 Tahoe 上 Finder、右键菜单、打开应用卡顿的常见主因是 Spotlight 索引进程（`mds`）。缓解方法：
 

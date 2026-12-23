@@ -14,7 +14,7 @@
 | | `ForgedInvariant` | 1.5.0 | TSC 不变量修复 |
 | | `AppleMCEReporterDisabler` | 1.2 | 禁用 MCE 报告，避免 AMD 平台 Kernel Panic |
 | | `RestrictEvents` | 1.1.6 | CPU 名称显示等修复（配合 `revpatch=sbvmm,cpuname`） |
-| 显示 | `AMDXHCIPreflight` | 3.1.1 | `com.emilelu` 定制，Renoir（1022:1639）xHCI 预初始化并交给 Apple 驱动；调试参数 `-amdxhci_*` |
+| 显示 | `AMDXHCIPreflight` | 3.1.1 | [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) 自研 Renoir（1022:1639）xHCI 预初始化，交给 Apple 驱动；调试参数 `-amdxhci_*` |
 | | `BrightnessKeys` | 1.0.3 | 亮度快捷键 |
 | 音频 | `AppleALC` | 1.9.8 | 声卡编解码（`alcid=101`） |
 | | `SimpleHDA` | 1.0.4 | 恢复 Tahoe 移除的 AppleHDA（MinKernel 25.0.0） |
@@ -48,8 +48,8 @@
 | `BlueToolFixup.kext` 2.7.3 | 来自 [BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) 的修复版，含 A2DP 时钟读取补丁；官方版无此修复，替换后 AirPods 会再度无声（配套 `-btlfxa2dpcheck` 也会失效） |
 | `IntelBluetoothFirmware.kext` 2.5.2 | 来自 [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) 第三方 fork，修复 HID 设备无法连接；更新只跟该 fork |
 | `ForbiddenItlwm-*.kext` / `BTLEAdvFixup-*.kext` 0.8.0 / 0.9.14 | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) 按 macOS 版本分别构建的 AWDL / AirDrop 版本；每个系统必须用对应构建，更新请整套换 |
-| `PC611Probe.kext` 1.2.9 | [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) 本机定制构建（基于 PC711Probe 思路） |
-| `AMDXHCIPreflight.kext` 3.1.1 | `com.emilelu` 本机定制 xHCI 预初始化 kext，无上游 release |
+| `PC611Probe.kext` 1.2.9 | [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) 本机自研构建 |
+| `AMDXHCIPreflight.kext` 3.1.1 | [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) 本机自研 xHCI 预初始化 kext |
 | `NMTrust.kext` 1.0.0 | NullMoth 驱动生态配套（Tahoe 代码签名放行名单），随驱动版本配套更新 |
 | `USBWakeFixup.kext` 1.0 | [osy/USBWakeFixup](https://github.com/osy/USBWakeFixup)，与 `SSDT-USBW.aml` 配套 |
 | `USBMap.kext` 1.1 | 由 USBToolBox 导出的**本机预生成映射**，不是上游发布物 |

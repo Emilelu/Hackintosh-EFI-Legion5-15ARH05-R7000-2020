@@ -7,6 +7,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 - **Supported range**: **macOS 15 Sequoia and macOS 26 Tahoe only** (these two major versions only; no 10.15–14, no iGPU / NootedRed).
 - **AirDrop works**: Wi-Fi uses ForbiddenItlwm (AWDL) + BTLEAdvFixup, with the current AWDL coexistence boot-args.
 - **Known remaining issue**: intermittent kernel panic, **suspected to be related to PCIe device interrupts, not confirmed yet**, still under long-term investigation — see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md).
+- **Known limitation**: with SIP disabled macOS system updates cannot complete; updating requires re-enabling SIP, but then the NVIDIA GPU driver stops working — see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md).
 - The old iGPU (NootedRed) setup lives on the [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/legacy-igpu) branch, supporting macOS 10.15–26, **archived and no longer maintained**.
 - Installation screenshots: [Screenshots](./Screenshots) (Sequoia / Tahoe).
 
@@ -21,6 +22,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 | [docs/Kexts.en.md](./docs/Kexts.en.md) | Kext overview, versions, maintenance notes (must-not-update list), PC611Probe notes |
 | [docs/Optional.en.md](./docs/Optional.en.md) | Optional enhancements (HiDPI, boot menu, built-in microphone, scripts, etc.) |
 | [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md) | NVIDIA driver, external 4K 152Hz 12-bit, internal HiDPI, brightness, known limits (Chinese) |
+| [docs/NVIDIA-INSTALL.md](./docs/NVIDIA-INSTALL.md) | NVIDIA driver installation guide (GitHub Actions package, manual install, verify, uninstall, updates; Chinese) |
 | [docs/hidpi/README.md](./docs/hidpi/README.md) | Internal hidden HiDPI modes (override plist + FineDisplay, Chinese) |
 | [docs/Sleep.en.md](./docs/Sleep.en.md) | Sleep & wake: verified final solution and survey |
 
@@ -39,7 +41,7 @@ The two pre-reorganisation branch heads are kept as tags: `backup/2026-12-23-mai
 
 This EFI only provides the OpenCore side (boot-args, SIP, `IONDRVSupport` block, `NMTrust`, etc.); the NVIDIA driver itself is installed separately:
 
-- Driver repo: [Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) branch `feat/r7000-vram-mode6` (based on [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver), upstream PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804)); changes and measurements: [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md).
+- Driver repo: [Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) branch `feat/r7000-vram-mode6` (based on [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver), upstream PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804)); changes and measurements: [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md); full installation steps: [docs/NVIDIA-INSTALL.md](./docs/NVIDIA-INSTALL.md); automated build: driver repo [Actions workflow](https://github.com/Emilelu/nvidia-macos-driver/blob/feat/r7000-vram-mode6/.github/workflows/build-r7000-package.yml).
 - The driver kexts are installed to `/Library/Extensions` (by the 1401 app or the driver repo's `install.sh`) — **do not** inject them from `EFI/OC/Kexts`; `NMTrust.kext` keeps code signing on under Tahoe and only lets the driver files through.
 - The boot-picker entries `1401: Remove NVIDIA driver` and `1401: Start once without NVIDIA driver` (`NullMothSafe.efi`) remove the driver or boot once without it; `OpenShell.efi` + `startup.nsh` dump ACPIVIEW tables.
 - `nvrmfb_vram_sysmem=6` is set by the macOS-side LaunchDaemon `com.emilelu.nvaccel-wait.plist` (not part of this EFI repository).
@@ -47,16 +49,14 @@ This EFI only provides the OpenCore side (boot-args, SIP, `IONDRVSupport` block,
 ## BIOS setup
 
 - **Disable Switchable Graphics / set Discrete Graphics only (dGPU-only)**
-- **Enable Above 4G Decoding**, **disable CSM**
 - **Disable Secure Boot**; AMD SVM and TPM may be left off (no impact)
-- UMA Frame Buffer Size may stay ≥ 1G (this branch does not use the iGPU)
 
 ## Configuration
 
 Only one `config.plist` is shipped (for macOS 15 / 26; the old `config_Mojave2Catalina.plist` lives on `legacy-igpu`):
 
 - SMBIOS identity is blanked; generate your own with OCAT first.
-- `csr-active-config = 0x77` (Data `77000000`): the currently tested value; it lowers SIP protection, be aware.
+- `csr-active-config = 0x77` (Data `77000000`): the currently tested value; it lowers SIP protection and prevents macOS system updates. Updating requires re-enabling SIP (the GPU driver stops working then); switch back afterwards — see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md).
 - `Kernel → Block` enables `com.apple.iokit.IONDRVSupport` (Exclude) so the firmware framebuffer does not take display index 0.
 - `Misc → Security → ScanPolicy = 0` (all filesystems, Windows/Linux entries appear too); `Timeout = 5`, `ShowPicker = true`, `AllowSetDefault = true` (`Ctrl+Enter` in the picker sets the default).
 - Boot UI: OpenCanopy (`PickerMode = External`) + `HfsPlus` / `OpenRuntime` / `btrfs_x64` / `OpenLinuxBoot` / `ResetNvramEntry` / `ToggleSipEntry`.
@@ -147,7 +147,8 @@ Known limits: after boot both panels sometimes fall back to 60 Hz and need 165/1
 | IntelBluetoothFirmware third-party fork (HID fix) | [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) |
 | BlueToolFixup fix build (AirPods A2DP) | [hexxyan/BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) |
 | Pre-generated USB mapping idea (win10Q) | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
-| AMDXHCIPreflight / NMTrust | custom for this machine (`com.emilelu.*`) / NullMoth driver ecosystem |
+| AMDXHCIPreflight (Renoir xHCI preflight) | [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) |
+| NMTrust | NullMoth driver ecosystem (Tahoe code-signing allowlist) |
 
 ## Afterword
 
