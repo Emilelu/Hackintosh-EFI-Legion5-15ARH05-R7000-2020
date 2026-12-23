@@ -5,6 +5,8 @@
 [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver)，上游 PR
 [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804)）。
 
+> 本文的 4K 152Hz 12bit（HKC G28XR）、内屏 HiDPI 与 `nvmaxbpc=12` / `nvfbhidpi=1` 均针对本机实测环境（换屏 LQ156T1JW05 + 外接 HKC G28XR）。R7000P 2020（RTX 2060，`10de:1f11`）与 4600H 机型可共用驱动，但显示调优需按自己的面板与显示器重新验证，见 [Models.md](./Models.md)。
+
 ## 需要的驱动
 
 - 驱动分支：`feat/r7000-vram-mode6`（含 `kexts/NVRM/patches/620-dsc-handshake-workaround.patch`

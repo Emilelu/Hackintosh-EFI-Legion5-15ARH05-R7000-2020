@@ -1,6 +1,6 @@
 # 内屏 HiDPI（隐藏模式路线）
 
-内屏 LQ156T1JW05 2560x1440 eDP，macOS 26.7.4（`main` 分支）+ 驱动 `feat/r7000-vram-mode6`。
+内屏 LQ156T1JW05 2560x1440 eDP，macOS 26.7.4（`main` 分支）+ 驱动 `feat/r7000-vram-mode6`。仅适用于本机换装的 LQ156T1JW05 面板；其它面板（原厂 1080p 144Hz 等）不要套用，见 [Models.md](../Models.md)。
 
 ## 原理
 

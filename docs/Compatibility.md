@@ -6,7 +6,7 @@
 
 ## 支持范围
 
-本分支（`main`）**只支持 macOS 15 Sequoia 与 macOS 26 Tahoe**，且必须使用 **NVIDIA GTX 1650 独显直连**（BIOS 关闭 Switchable Graphics）。macOS 10.15–14 与旧核显（NootedRed）方案请使用已归档的 [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/legacy-igpu) 分支。
+本分支（`main`）**只支持 macOS 15 Sequoia 与 macOS 26 Tahoe**，且必须使用 **NVIDIA 独显直连**（GTX 1650 / GTX 1650Ti / RTX 2060，BIOS 关闭 Switchable Graphics）。4600H 与 R7000P 2020 的差异见 [Models.md](./Models.md)；macOS 10.15–14 与旧核显（NootedRed）方案请使用已归档的 [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/legacy-igpu) 分支。
 
 ## 各版本差异速查
 

@@ -4,6 +4,8 @@
 
 OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold internationally as the Lenovo Legion 5 15ARH05, AMD Ryzen 7 4800H) — **main branch, NVIDIA GTX 1650 discrete-only (dGPU-only)**, both displays driven by the GTX 1650. OpenCore 1.0.9 dev.
 
+> The **Ryzen 5 4600H** variant and the **R7000P 2020** (RTX 2060 / GTX 1650Ti) share this EFI; differences and the switching tool are covered in [docs/Models.en.md](./docs/Models.en.md).
+
 - **Supported range**: **macOS 15 Sequoia and macOS 26 Tahoe only** (these two major versions only; no 10.15–14, no iGPU / NootedRed).
 - **AirDrop works**: Wi-Fi uses ForbiddenItlwm (AWDL) + BTLEAdvFixup, with the current AWDL coexistence boot-args.
 - **Known remaining issue**: intermittent kernel panic, **suspected to be related to PCIe device interrupts, not confirmed yet**, still under long-term investigation — see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md).
@@ -18,6 +20,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 | Doc | Content |
 |:---|:---|
 | [docs/Compatibility.en.md](./docs/Compatibility.en.md) | macOS 15 / 26 differences, ForbiddenItlwm (AirDrop) matrix, Tahoe audio |
+| [docs/Models.en.md](./docs/Models.en.md) | Models and hardware coverage (R7000 4600H / 4800H, R7000P 2020) and the switching tool |
 | [docs/KnownIssues.en.md](./docs/KnownIssues.en.md) | Known issues & fixes (intermittent panic under investigation, Bluetooth, stutter, etc.) |
 | [docs/Kexts.en.md](./docs/Kexts.en.md) | Kext overview, versions, maintenance notes (must-not-update list), PC611Probe notes |
 | [docs/Optional.en.md](./docs/Optional.en.md) | Optional enhancements (HiDPI, boot menu, built-in microphone, scripts, etc.) |
@@ -56,8 +59,9 @@ This EFI only provides the OpenCore side (boot-args, SIP, `IONDRVSupport` block,
 
 ## Configuration
 
-Only one `config.plist` is shipped (for macOS 15 / 26; the old `config_Mojave2Catalina.plist` lives on `legacy-igpu`):
+The main config is a single `config.plist` (for macOS 15 / 26; the old `config_Mojave2Catalina.plist` lives on `legacy-igpu`), plus a pre-generated `config-4600H.plist` for the 4600H.
 
+- For the 4600H (6-core) use the pre-generated `EFI/OC/config-4600H.plist` (rename it to `config.plist`), or run `python3 tools/set-model.py EFI/OC/config.plist --cpu 4600H` to switch the core-count patches and `revcpuname`; see [docs/Models.en.md](./docs/Models.en.md).
 - SMBIOS identity is blanked; generate your own with OCAT first.
 - `csr-active-config = 0x77` (Data `77000000`): the currently tested value; it lowers SIP protection and prevents macOS system updates. Updating requires re-enabling SIP (the GPU driver stops working then); switch back afterwards — see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md).
 - `Kernel → Block` enables `com.apple.iokit.IONDRVSupport` (Exclude) so the firmware framebuffer does not take display index 0.
@@ -105,6 +109,8 @@ The full boot-args in the current `config.plist` (the config is authoritative):
 - Coexistence tuning comes from the 12-22 sync commit: AirDrop stays enabled while normal Wi-Fi stays on channel 149 (single stream ≈240 Mbps, 8 streams ≈344 Mbps, ping ≈2 ms); `itlwm_he=1` is kept (11ax ≈720 Mbps).
 
 ## Hardware
+
+Below is the test machine (R7000 2020, 4800H + GTX 1650 + swapped LQ156T1JW05); for the 4600H and R7000P 2020 differences see [docs/Models.en.md](./docs/Models.en.md).
 
 | Component | Model / Name | Notes |
 |:---|:---|:---|

@@ -96,7 +96,7 @@ sysctl debug.nvrmfb_vram_sysmem
 
 - 偶发 kernel panic，疑似与 PCIe 设备中断相关，尚未定位（见 [KnownIssues.md](./KnownIssues.md)）。
 - 关闭 SIP 与系统更新互斥（见 [KnownIssues.md](./KnownIssues.md)）。
-- 修改版驱动仅面向 GTX 1650（TU117）与 macOS 15 / 26；其他机型或系统版本请使用上游驱动。
+- 修改版驱动面向 R7000 / R7000P 2020 的 Turing 独显（GTX 1650 / GTX 1650Ti / RTX 2060）与 macOS 15 / 26；R7000P 2020 的 RTX 2060（`10de:1f11`）走通用 Turing 路径，未实机验证，本机专属调优（`nvfbhidpi=1`、`nvmaxbpc=12`）不适用于其原厂面板；见 [Models.md](./Models.md)。其他机型或系统版本请使用上游驱动。
 - 驱动安装包与 `install.sh` 以本仓库 Actions 产物为准；编译过程中的 `NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC` / `NMSMN` 来源于本分支源码，其余组件来源于固定 SHA-256 的上游 v3.4.1 基础包。
 
 ## 7. 相关项目

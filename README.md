@@ -4,6 +4,8 @@
 
 Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H）专用 OpenCore EFI（OpenCore 1.0.9 dev），**NVIDIA GTX 1650 独显直连（dGPU-only）主分支**，两块屏均由 GTX 1650 驱动。
 
+> 同代 **Ryzen 5 4600H** 与 **R7000P 2020**（RTX 2060 / GTX 1650Ti）共用本 EFI，差异与切换方法见 [docs/Models.md](./docs/Models.md)。
+
 - **支持范围**：**macOS 15 Sequoia 与 macOS 26 Tahoe**（仅这两个大版本；不支持 10.15–14，也不使用核显 / NootedRed）。
 - **AirDrop 可用**：Wi-Fi 使用 ForbiddenItlwm（AWDL）+ BTLEAdvFixup，当前 boot-args 已包含 AWDL 共存调优。
 - **已知遗留问题**：偶发 kernel panic，**疑似与 PCIe 设备中断相关，尚未确认**，仍在长期排查中，见 [docs/KnownIssues.md](./docs/KnownIssues.md)。
@@ -18,6 +20,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | 文档 | 内容 |
 |:---|:---|
 | [docs/Compatibility.md](./docs/Compatibility.md) | macOS 15 / 26 差异、ForbiddenItlwm（AirDrop）驱动矩阵、Tahoe 音频 |
+| [docs/Models.md](./docs/Models.md) | 机型与硬件适配（R7000 4600H / 4800H、R7000P 2020）与切换工具 |
 | [docs/KnownIssues.md](./docs/KnownIssues.md) | 已知问题与修复（偶发 panic 排查中、蓝牙、卡顿等） |
 | [docs/Kexts.md](./docs/Kexts.md) | Kext 一览、版本与维护须知（含不可更新清单）、PC611Probe 说明 |
 | [docs/Optional.md](./docs/Optional.md) | 可选优化与增强（HiDPI、启动菜单、内建麦克风、常用脚本等） |
@@ -56,8 +59,9 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 ## 配置说明
 
-仓库只保留一份 `config.plist`（适用于 macOS 15 / 26；旧版 `config_Mojave2Catalina.plist` 在 `legacy-igpu` 分支）：
+主配置为一份 `config.plist`（适用于 macOS 15 / 26；旧版 `config_Mojave2Catalina.plist` 在 `legacy-igpu` 分支），另附 4600H 预生成的 `config-4600H.plist`。
 
+- 4600H（6 核）请使用预生成的 `EFI/OC/config-4600H.plist`（重命名为 `config.plist`），或运行 `python3 tools/set-model.py EFI/OC/config.plist --cpu 4600H` 修改核数补丁与 `revcpuname`，详见 [docs/Models.md](./docs/Models.md)。
 - SMBIOS 已清空，首次使用请用 OCAT 生成。
 - `csr-active-config = 0x77`（Data `77000000`）：当前实测配置，会降低 SIP 保护并导致系统无法更新；更新前需恢复 SIP（此时显卡驱动失效），更新后再切回，详见 [docs/KnownIssues.md](./docs/KnownIssues.md)。
 - `Kernel → Block` 启用 `com.apple.iokit.IONDRVSupport`（Exclude），避免固件帧缓冲占用 display index 0。
@@ -105,6 +109,8 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 - 共存调优来自 12-22 的同步提交：AirDrop 保持可用，普通 Wi-Fi 保持信道 149，单流约 240 Mbps / 8 流约 344 Mbps / ping 约 2 ms；`itlwm_he=1` 保留（11ax 约 720 Mbps）。
 
 ## 硬件配置
+
+以下为实测机（R7000 2020，4800H + GTX 1650 + 换屏 LQ156T1JW05）；4600H 与 R7000P 2020 的差异见 [docs/Models.md](./docs/Models.md)。
 
 | 组件 | 型号 / 名称 | 备注 |
 |:---|:---|:---|
