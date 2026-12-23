@@ -49,6 +49,7 @@ This EFI only provides the OpenCore side (boot-args, SIP, `IONDRVSupport` block,
 
 ## BIOS setup
 
+- **Pure UEFI boot, CSM disabled (i.e. not Legacy Support)**
 - **Disable Switchable Graphics / set Discrete Graphics only (dGPU-only)**
 - **Disable Secure Boot**; AMD SVM and TPM may be left off (no impact)
 

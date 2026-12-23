@@ -49,6 +49,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 ## BIOS 设置
 
+- **纯 UEFI 启动，关闭 CSM（即非 Legacy Support）**
 - **关闭 Switchable Graphics / 设为独显直连（Discrete Graphics）**
 - **关闭 Secure Boot**；AMD SVM 与 TPM 可选关闭（不影响使用）
 
