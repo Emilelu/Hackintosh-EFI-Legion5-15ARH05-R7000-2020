@@ -43,6 +43,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 本 EFI 只负责 OpenCore 侧配置（boot-args、SIP、`IONDRVSupport` block、`NMTrust` 等），NVIDIA 驱动本体需另外安装：
 
 - 驱动仓库：[Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) 分支 `feat/r7000-vram-mode6`（基于 [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver)，上游 PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804)），改动与测量见 [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md)；完整安装步骤见 [docs/NVIDIA-INSTALL.md](./docs/NVIDIA-INSTALL.md)，自动构建见驱动仓库 [Actions workflow](https://github.com/Emilelu/nvidia-macos-driver/blob/feat/r7000-vram-mode6/.github/workflows/build-r7000-package.yml)。
+- 相关项目：[GeekAudio/nvidia-macos-driver](https://github.com/GeekAudio/nvidia-macos-driver)（基于 NullMoth 的 GeekAudio 整合版，含完整安装包与更新 App，支持 macOS 15 / 26 x86_64）；[GeekAudio/NVControl](https://github.com/GeekAudio/NVControl)（面向 `nvidia-macos-driver-nvk` 的原生 macOS 控制面板、菜单栏 GPU 监控与 RTX 基准测试）。
 - 驱动 kext 安装到 `/Library/Extensions`（由 1401 app 或驱动仓库 `install.sh` 完成，**不要**从 `EFI/OC/Kexts` 注入）；`NMTrust.kext` 在 Tahoe 上保持代码签名开启，仅放行驱动文件。
 - 引导菜单中的 `1401: Remove NVIDIA driver`、`1401: Start once without NVIDIA driver`（`NullMothSafe.efi`）用于卸载驱动或单次不加载驱动启动；`OpenShell.efi` + `startup.nsh` 可导出 ACPIVIEW dump。
 - `nvrmfb_vram_sysmem=6` 由 macOS 侧 LaunchDaemon `com.emilelu.nvaccel-wait.plist` 设置（不在本 EFI 仓库内）。

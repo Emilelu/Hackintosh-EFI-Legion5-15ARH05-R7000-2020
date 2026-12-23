@@ -98,3 +98,8 @@ sysctl debug.nvrmfb_vram_sysmem
 - 关闭 SIP 与系统更新互斥（见 [KnownIssues.md](./KnownIssues.md)）。
 - 修改版驱动仅面向 GTX 1650（TU117）与 macOS 15 / 26；其他机型或系统版本请使用上游驱动。
 - 驱动安装包与 `install.sh` 以本仓库 Actions 产物为准；编译过程中的 `NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC` / `NMSMN` 来源于本分支源码，其余组件来源于固定 SHA-256 的上游 v3.4.1 基础包。
+
+## 7. 相关项目
+
+- [GeekAudio/nvidia-macos-driver](https://github.com/GeekAudio/nvidia-macos-driver)：基于 NullMoth 官方驱动的 GeekAudio 整合版，提供完整安装包与更新 App，适用于 macOS 15 / 26（x86_64）；不是本机 R7000 修改版，适合作为通用/对照方案。
+- [GeekAudio/NVControl](https://github.com/GeekAudio/NVControl)：面向 `nvidia-macos-driver-nvk` 的原生 macOS 控制面板、菜单栏 GPU 监控与 RTX（DLSS 4 + Metal BVH）基准测试；与本仓库修改版驱动的兼容性未验证。
