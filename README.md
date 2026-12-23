@@ -29,10 +29,10 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 | 配置文件 | 适用系统 | 关键差异 |
 |:---|:---|:---|
-| `config_Mojave2Catalina.plist` | Mojave (10.14) ～ Catalina (10.15) | 启用 `SSDT-Disable_XHC0.aml` 禁用第二 XHCI 控制器；开启 `XhciPortLimit`，无 USB 注入 kext；SecureBootModel = `Default`；boot-args 少 `itlwm_he=1` 与 `ipc_control_port_options=0` |
-| `config.plist`（默认） | Big Sur (11.x) ～ Tahoe (26.x) | 预生成 `USBMap.kext` 全版本注入；开启 `XhciPortLimit`；SecureBootModel = `Disabled` |
+| `config_Mojave2Catalina.plist` | Mojave (10.14) ～ Catalina (10.15) | 启用 `SSDT-Disable_XHC0.aml` 禁用第二 XHCI 控制器；开启 `XhciPortLimit`，无 USB 注入 kext（Catalina 可加载 AMDXHCIPreflight）；SecureBootModel = `Default`；boot-args 少 `itlwm_he=1` 与 `ipc_control_port_options=0` |
+| `config.plist`（默认） | Big Sur (11.x) ～ Tahoe (26.x) | 预生成 `USBMap.kext` 全版本注入；开启 `XhciPortLimit`；`AMDXHCIPreflight` 接管 xHCI 预初始化；SecureBootModel = `Disabled` |
 
-> 出厂盘位（GPP1）的处理：macOS 11–15 由默认启用的 `PC711ProbeForce.kext` 强制驱动，macOS 26 原生支持，10.14–10.15 该盘不可用（也不会触发 panic）；`SSDT-Disable_NVMe_GPP1.aml` 在两份 config 中均已默认关闭，仅当确需屏蔽盘位时手动开启。
+> 出厂盘位（GPP1）的处理：macOS 11（Big Sur）由默认启用的 `PC611ProbeLegacy.kext`、macOS 12–26 由 `PC611Probe.kext` 自研修复 MSI-X；10.14–10.15 该盘不可用（也不会触发 panic）；`SSDT-Disable_NVMe_GPP1.aml` 在两份 config 中均已默认关闭，仅当确需屏蔽盘位时手动开启。
 
 ### 安装阶段：临时禁用 NootedRed
 
@@ -48,11 +48,14 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 ## NVMe 兼容说明
 
-出厂海力士 PC611 不在 macOS 原生支持列表内（macOS 11–15 触发 Identify 超时 panic）。默认 config 已启用 `PC711ProbeForce.kext`：**强制让 macOS 原生不支持的 NVMe 也能运行**，取代旧的"屏蔽出厂盘位"方案。
+出厂海力士 PC611（`1C5C:1639`，HFS512GD9TNI-L2A0B）不在 macOS 原生支持列表内：macOS 11–15 触发 Identify 超时 panic，macOS 26 上也会因 MSI-X 中断配置时序出现 Identify 超时。本分支使用自研 [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe)（v1.2.9）修复。
 
-- 出厂 PC611 无论在哪个硬盘位，macOS 11–15 都由 PC711ProbeForce 强制驱动；macOS 26 原生支持 PC711，无需加载。
-- 10.14–10.15 低于 PC711Probe 的最低内核要求（不加载）：该版本下出厂盘不可用，但不会触发 panic。
-- `SSDT-Disable_NVMe_GPP1.aml`（屏蔽 GPP1 盘位）在两份 config 中均已默认关闭，仅当 Force 不适用于你的型号时再手动开启。
+- macOS 12–26：`PC611Probe.kext`（MinKernel 21.0.0），在 `IONVMeFamily` 之前把设备中断配置成 MSI-X，失败时清除 `interruptVectorsResolved` 重试，并提供 Lilu 运行时路由后备（macOS 26 走延后到 `IONVMeController::CreateDeviceInterrupt` 的路径）。
+- macOS 11（Big Sur）：`PC611ProbeLegacy.kext`（MinKernel 20.0.0 / MaxKernel 20.99.99），从 `IOPCIFamily` 释放并重分配 MSI-X 向量；不依赖 Lilu。该路径基于开源实现，未在真机 macOS 11 上验证。
+- 10.14–10.15 低于最低内核要求（不加载）：该版本下出厂盘不可用，但不会触发 panic。
+- 不受硬盘位限制：出厂 PC611 在任何盘位都由 PC611Probe 处理。
+- 诊断：`nvram -p | grep PC611Probe`（`PC611ProbeState` / `PC611ProbePrev`）；启动参数 `-pc611poff` 关闭、`-pc611pdbg` 打开调试日志。
+- `SSDT-Disable_NVMe_GPP1.aml`（屏蔽 GPP1 盘位）在两份 config 中均已默认关闭，仅当确需屏蔽盘位时手动开启。
 - 更换为 WD、Samsung 等兼容硬盘时无需任何处理。
 
 ## boot-args
@@ -88,7 +91,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | 无线网卡 | Intel Wi-Fi 6 AX200 | 设备 ID `8086-2723` |
 | 蓝牙 | Intel Wireless Bluetooth | 设备 ID `8087-0029`；AirPods 无声与 HID 设备连接问题均已修复（见 [KnownIssues.md](./docs/KnownIssues.md#2-intel-蓝牙连接-airpods-无声已修复)） |
 | 声卡 | Realtek ALC257 | 设备 ID `10EC-0257`，layout-id = 101 |
-| NVMe SSD（出厂） | SK hynix HFS512GD9TNI-L2A0B (PC611) | macOS 原生不支持，默认由 `PC711ProbeForce.kext` 强制驱动（见下文） |
+| NVMe SSD（出厂） | SK hynix HFS512GD9TNI-L2A0B (PC611) | macOS 原生不支持，默认由 `PC611Probe.kext`（12–26）/ `PC611ProbeLegacy.kext`（11）处理（见下文） |
 | NVMe SSD（加装） | WD Blue SN570 500GB | 系统盘 |
 | 触摸板 | SYNA2BA6 | I2C HID，VoodooI2C 轮询模式驱动 |
 | 键盘 | PS/2 (FUJ7401) | VoodooPS2Controller 驱动 |
@@ -99,6 +102,8 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 |:---|:---|
 | AirportItlwm Sequoia / Tahoe 2.4.0 构建（官方 itlwm release 仅到 Sonoma） | <https://github.com/laobamac/itlwm/releases> |
 | SimpleHDA：恢复 Tahoe 移除的 AppleHDA（laobamac） | <https://github.com/laobamac/SimpleHDA> |
+| PC611Probe：SK hynix PC611 NVMe MSI-X 兼容修复（自研） | <https://github.com/Emilelu/PC611Probe> |
+| AMDXHCIPreflight：Renoir xHCI 预初始化（自研） | <https://github.com/Emilelu/amdxhci-preflight> |
 | USB 预生成映射新思路（win10Q，B 站视频） | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
 | IntelBluetoothFirmware 第三方 fork（修复 HID 连接，勿用官方版） | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
 | nullmoth/nvidia-macos-driver：NVIDIA 社区驱动（Turing 及更新；新主分支 main 采用独显直连方案） | <https://github.com/nullmoth/nvidia-macos-driver> |

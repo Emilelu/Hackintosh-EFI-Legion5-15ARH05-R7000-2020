@@ -9,26 +9,33 @@ Installed as a pre-commit hook via `git config core.hooksPath .githooks`
    placeholder convention (<string></string> / empty <data>). Formatting and
    every other byte of the file are preserved; already-empty fields are left
    untouched, so the scrub is idempotent. Scrubbed files are re-staged.
-2. Every staged file is scanned for the burned identity (the set that leaked
-   into the public history before the 2026-10-31 rewrite). If any of it shows
-   up anywhere - including inside plists where the field scrub already ran -
-   the commit is rejected; remove it and generate a fresh identity instead.
+2. Every staged file is scanned for any token whose SHA-256 is in the burned
+   set (all values ever leaked into public history, stored hashes only). If
+   one shows up anywhere - including inside plists where the field scrub
+   already ran - the commit is rejected; remove it and generate a fresh
+   identity instead.
 
 Bypass (only if you really know better): git commit --no-verify.
 """
+import hashlib
 import os
 import re
 import subprocess
 import sys
 
-# Identity that was published in public git history before the 2026-10-31
-# filter-repo rewrite. It must never be committed again.
-BURNED = (
-    "",                      # old system serial number
-    "",                 # old MLB
-    "",  # old system UUID
-    "",                          # old ROM (base64)
-)
+# Burned identities (the pre-2026-10-31 set and the 2026-12-21..23 set,
+# both scrubbed from history): stored only as SHA-256 of each token so the
+# values themselves never re-enter a blob. Tokens are matched by the regex below.
+BURNED_SHA256 = frozenset((
+    "b1b651e16f2ec203e81070a857b372d6e34b393dc6781f35358a5d61fd288e32",
+    "94c99c41dba9a38590b3a8d9f74a2401f4b55fa23f44f7e38ecb57a981fa5a8f",
+    "ef01992930b74db7be616dce3efecf0e8c19a2c85ae8543eed7441d0be64d0d1",
+    "302920453cf3059f87c9dbc2534be274706079df75eb32152a92ad1f7a105fbd",
+    "642c3d9dfbd2322fd074fb93679bbdc28f679e102a49a9f69319cbac9edede9c",
+    "11182d4a7adc26f5abbbbba5ef0a2e3f441f544d674baab354c5e3bdc27d6e73",
+    "83241215da66ab6ab4ae6f45c5b8882f5e03babaf374a76bc604683309ea5bad",
+    "496be93eea4ea85cd61aab5eb23b791886f4b9d844d6bfaa6bc6d6e1652d634e",
+))
 
 IDENTITY_STRING_FIELDS = ("SystemSerialNumber", "MLB", "SystemUUID")
 
@@ -80,16 +87,15 @@ def main() -> int:
     #    (except this detector itself, which must carry the literals to match)
     blocked = []
     for rel in staged:
-        if rel.replace(os.sep, "/") == "tools/scrub-smbios.py":
-            continue
         path = os.path.join(top, rel.replace("/", os.sep))
         if not os.path.isfile(path):
             continue
         with open(path, "rb") as fh:
             blob = fh.read()
-        for secret in BURNED:
-            if secret.encode() in blob:
-                blocked.append((rel, secret))
+        for tok in set(re.findall(rb"[A-Za-z0-9+/=_-]{8,}", blob)):
+            digest = hashlib.sha256(tok).hexdigest()
+            if digest in BURNED_SHA256:
+                blocked.append((rel, "sha256:" + digest[:12]))
 
     if blocked:
         print("COMMIT BLOCKED - the burned (publicly leaked) SMBIOS identity is in the staged content:")

@@ -8,10 +8,10 @@
 
 | macOS | USB | Bluetooth | Wi-Fi | Other |
 |:---|:---|:---|:---|:---|
-| Mojave (10.14) – Catalina (10.15) | XHC0 disabled + `XhciPortLimit` (no injection kext) | IntelBluetoothInjector | AirportItlwmMojave / Catalina | SecureBootModel = `Default` |
-| Big Sur (11.x) – Tahoe (26.x) | Pre-generated `USBMap.kext` + `XhciPortLimit` | ≤ Big Sur: IntelBluetoothInjector; Monterey+: BlueToolFixup | AirportItlwm matched per version (table below) | SecureBootModel = `Disabled` |
+| Mojave (10.14) – Catalina (10.15) | XHC0 disabled + `XhciPortLimit` (no USB injection kext; AMDXHCIPreflight loads from Catalina) | IntelBluetoothInjector | AirportItlwmMojave / Catalina | SecureBootModel = `Default` |
+| Big Sur (11.x) – Tahoe (26.x) | Pre-generated `USBMap.kext` + `XhciPortLimit` + `AMDXHCIPreflight` | ≤ Big Sur: IntelBluetoothInjector; Monterey+: BlueToolFixup | AirportItlwm matched per version (table below) | SecureBootModel = `Disabled` |
 
-> **The cost on Catalina and below**: the `GenericUSBXHCI.kext` modified for Big Sur+ cannot be used, and the dual XHCI controllers conflict with each other, so one of them must be disabled via `SSDT-Disable_XHC0.aml`. The left USB-A, the rear Type-C and the internal camera become unavailable — the necessary price for stable Bluetooth and a normal boot.
+> **The cost on Catalina and below**: the older-version configs still keep `SSDT-Disable_XHC0.aml` to disable one XHCI controller, so the left USB-A, the rear Type-C and the internal camera become unavailable. `GenericUSBXHCI.kext` has been removed; the xHCI scheme is unified with the main branch as `AMDXHCIPreflight` (MinKernel 19.0.0: loads from Catalina 10.15, not on Mojave 10.14).
 
 ## Wi-Fi driver matrix
 

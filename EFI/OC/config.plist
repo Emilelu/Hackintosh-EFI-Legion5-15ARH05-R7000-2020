@@ -758,17 +758,35 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>PC711ProbeForce.kext</string>
+				<string>PC611ProbeLegacy.kext</string>
 				<key>Comment</key>
-				<string>V1.8.1 | PC711Probe Force variant v1.8.1: forces unsupported NVMe drives to work (macOS 11-15 only, macOS 26 supports PC711 natively); enabled by default in this config; NEVER enable together with the standard build</string>
+				<string>SK hynix PC611 MSI-X reallocation (Big Sur)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
-				<string>Contents/MacOS/PC711Probe</string>
+				<string>Contents/MacOS/PC611ProbeLegacy</string>
 				<key>MaxKernel</key>
-				<string>24.99.99</string>
+				<string>20.99.99</string>
 				<key>MinKernel</key>
 				<string>20.0.0</string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>x86_64</string>
+				<key>BundlePath</key>
+				<string>PC611Probe.kext</string>
+				<key>Comment</key>
+				<string>SK hynix PC611 early MSI-X compatibility fix (macOS 12+)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/PC611Probe</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string>21.0.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
@@ -1082,17 +1100,17 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>GenericUSBXHCI.kext</string>
+				<string>AMDXHCIPreflight.kext</string>
 				<key>Comment</key>
-				<string>V1.3.0b2 |  | SimpleKaruzi</string>
+				<string>V3.1.1 | v2.0.0 | Renoir 1022:1639 xHCI preflight | hands over to AppleUSBXHCIPCI</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
-				<string>Contents/MacOS/GenericUSBXHCI</string>
+				<string>Contents/MacOS/AMDXHCIPreflight</string>
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>
-				<string>20.0.0</string>
+				<string>19.0.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>

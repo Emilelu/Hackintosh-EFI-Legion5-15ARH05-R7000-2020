@@ -29,10 +29,10 @@ The repository ships only two configs (Big Sur has been folded into the default 
 
 | Config | Applies to | Key differences |
 |:---|:---|:---|
-| `config_Mojave2Catalina.plist` | Mojave (10.14) – Catalina (10.15) | Enables `SSDT-Disable_XHC0.aml` to disable the second XHCI controller; `XhciPortLimit` on, no USB injection kext; SecureBootModel = `Default`; boot-args omit `itlwm_he=1` and `ipc_control_port_options=0` |
-| `config.plist` (default) | Big Sur (11.x) – Tahoe (26.x) | Pre-generated `USBMap.kext` injection for all versions; `XhciPortLimit` on; SecureBootModel = `Disabled` |
+| `config_Mojave2Catalina.plist` | Mojave (10.14) – Catalina (10.15) | Enables `SSDT-Disable_XHC0.aml` to disable the second XHCI controller; `XhciPortLimit` on, no USB injection kext (AMDXHCIPreflight loads from Catalina); SecureBootModel = `Default`; boot-args omit `itlwm_he=1` and `ipc_control_port_options=0` |
+| `config.plist` (default) | Big Sur (11.x) – Tahoe (26.x) | Pre-generated `USBMap.kext` injection for all versions; `XhciPortLimit` on; `AMDXHCIPreflight` xHCI pre-initialisation; SecureBootModel = `Disabled` |
 
-> Factory drive slot (GPP1): on macOS 11–15 the slot is handled by the default-enabled `PC711ProbeForce.kext`; macOS 26 supports PC711 natively; on 10.14–10.15 the drive is unusable (but does not panic). `SSDT-Disable_NVMe_GPP1.aml` is disabled by default in both configs — enable it manually only if you truly need the slot blocked.
+> Factory drive slot (GPP1): macOS 11 (Big Sur) is handled by the default-enabled `PC611ProbeLegacy.kext`, macOS 12–26 by `PC611Probe.kext` (self-developed MSI-X fix); on 10.14–10.15 the drive is unusable (but does not panic). `SSDT-Disable_NVMe_GPP1.aml` is disabled by default in both configs — enable it manually only if you truly need the slot blocked.
 
 ### Installation: temporarily disable NootedRed
 
@@ -48,11 +48,14 @@ It must stay enabled in daily use — the iGPU driver depends on it.
 
 ## NVMe compatibility
 
-The factory SK hynix PC611 is not in macOS's native support list (macOS 11–15 hits an Identify-timeout panic). The default config ships with `PC711ProbeForce.kext` enabled: it **forces NVMe drives that macOS does not natively support to work**, replacing the old "block the factory drive slot" approach.
+The factory SK hynix PC611 (`1C5C:1639`, HFS512GD9TNI-L2A0B) is not in macOS's native support list: macOS 11–15 hits an Identify-timeout panic, and macOS 26 can also hit an Identify timeout because of MSI-X interrupt configuration ordering. This branch uses the self-developed [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) (v1.2.9).
 
-- The factory PC611 is force-driven by PC711ProbeForce on macOS 11–15 no matter which slot it sits in; macOS 26 supports PC711 natively and needs no kext.
-- 10.14–10.15 fall below PC711Probe's minimum kernel (it does not load): the factory drive is unusable there, but does not panic.
-- `SSDT-Disable_NVMe_GPP1.aml` (blocks the GPP1 slot) is disabled by default in both configs — enable it manually only if Force does not suit your drive.
+- macOS 12–26: `PC611Probe.kext` (MinKernel 21.0.0) configures MSI-X before `IONVMeFamily` runs, clears `interruptVectorsResolved` and retries on failure, and installs a Lilu runtime route as fallback (macOS 26 uses the deferred `IONVMeController::CreateDeviceInterrupt` path).
+- macOS 11 (Big Sur): `PC611ProbeLegacy.kext` (MinKernel 20.0.0 / MaxKernel 20.99.99) frees and reallocates MSI-X vectors through `IOPCIFamily`; it does not need Lilu. The path is based on the open-source implementation and was not verified on real macOS 11 hardware.
+- 10.14–10.15 fall below the minimum kernel (not loaded): the factory drive is unusable there, but does not panic.
+- Slot-independent: the factory PC611 is handled by PC611Probe wherever it sits.
+- Diagnostics: `nvram -p | grep PC611Probe` (`PC611ProbeState` / `PC611ProbePrev`); boot arguments `-pc611poff` disables, `-pc611pdbg` enables debug logging.
+- `SSDT-Disable_NVMe_GPP1.aml` (blocks the GPP1 slot) is disabled by default in both configs — enable it manually only if you truly need the slot blocked.
 - Swapping in WD, Samsung or other compatible drives requires no action either.
 
 ## boot-args
@@ -88,7 +91,7 @@ The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_opt
 | Wi-Fi | Intel Wi-Fi 6 AX200 | Device ID `8086-2723` |
 | Bluetooth | Intel Wireless Bluetooth | Device ID `8087-0029`; both the AirPods no-sound and HID connection issues are fixed (see [KnownIssues.en.md](./docs/KnownIssues.en.md#2-intel-bluetooth-airpods-no-sound-fixed)) |
 | Audio | Realtek ALC257 | Device ID `10EC-0257`, layout-id = 101 |
-| NVMe SSD (factory) | SK hynix HFS512GD9TNI-L2A0B (PC611) | Not natively supported by macOS; force-driven by `PC711ProbeForce.kext` by default (see below) |
+| NVMe SSD (factory) | SK hynix HFS512GD9TNI-L2A0B (PC611) | Not natively supported by macOS; handled by `PC611Probe.kext` (12–26) / `PC611ProbeLegacy.kext` (11) by default (see below) |
 | NVMe SSD (added) | WD Blue SN570 500GB | System disk |
 | Trackpad | SYNA2BA6 | I2C HID, driven by VoodooI2C in polling mode |
 | Keyboard | PS/2 (FUJ7401) | Driven by VoodooPS2Controller |
@@ -99,6 +102,8 @@ The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_opt
 |:---|:---|
 | AirportItlwm Sequoia / Tahoe 2.4.0 builds (the official itlwm releases stop at Sonoma) | <https://github.com/laobamac/itlwm/releases> |
 | SimpleHDA: restores AppleHDA removed in Tahoe (laobamac) | <https://github.com/laobamac/SimpleHDA> |
+| PC611Probe: SK hynix PC611 NVMe MSI-X compatibility fix (self-developed) | <https://github.com/Emilelu/PC611Probe> |
+| AMDXHCIPreflight: Renoir xHCI pre-initialisation (self-developed) | <https://github.com/Emilelu/amdxhci-preflight> |
 | New pre-generated USB mapping idea (win10Q, Bilibili video) | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
 | IntelBluetoothFirmware third-party fork (fixes HID connections; do not use the official build) | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
 | nullmoth/nvidia-macos-driver: NVIDIA community driver (Turing and newer; the new main branch uses the dGPU-only setup) | <https://github.com/nullmoth/nvidia-macos-driver> |

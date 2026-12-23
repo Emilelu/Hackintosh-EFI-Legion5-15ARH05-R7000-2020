@@ -8,10 +8,10 @@
 
 | macOS | USB 方案 | 蓝牙 | Wi-Fi | 其他 |
 |:---|:---|:---|:---|:---|
-| Mojave (10.14) ～ Catalina (10.15) | 禁用 XHC0 + `XhciPortLimit`（无注入 kext） | IntelBluetoothInjector | AirportItlwmMojave / Catalina | SecureBootModel = `Default` |
-| Big Sur (11.x) ～ Tahoe (26.x) | 预生成 `USBMap.kext` + `XhciPortLimit` | ≤ Big Sur：IntelBluetoothInjector；Monterey+：BlueToolFixup | AirportItlwm 按版本自动匹配（见下表） | SecureBootModel = `Disabled` |
+| Mojave (10.14) ～ Catalina (10.15) | 禁用 XHC0 + `XhciPortLimit`（无 USB 注入 kext；AMDXHCIPreflight 自 Catalina 起加载） | IntelBluetoothInjector | AirportItlwmMojave / Catalina | SecureBootModel = `Default` |
+| Big Sur (11.x) ～ Tahoe (26.x) | 预生成 `USBMap.kext` + `XhciPortLimit` + `AMDXHCIPreflight` | ≤ Big Sur：IntelBluetoothInjector；Monterey+：BlueToolFixup | AirportItlwm 按版本自动匹配（见下表） | SecureBootModel = `Disabled` |
 
-> **Catalina 及以下的代价**：无法使用为 Big Sur+ 修改的 `GenericUSBXHCI.kext`，双 XHCI 控制器互相冲突，必须通过 `SSDT-Disable_XHC0.aml` 禁用其中一个。左侧 USB-A、后侧 Type-C 及内置摄像头将不可用，此为获得稳定蓝牙与正常启动的必要代价。
+> **Catalina 及以下的代价**：低版本 config 仍保留 `SSDT-Disable_XHC0.aml` 禁用其中一个 XHCI 控制器，左侧 USB-A、后侧 Type-C 及内置摄像头不可用。`GenericUSBXHCI.kext` 已移除，xHCI 方案与主分支统一为 `AMDXHCIPreflight`（MinKernel 19.0.0：Catalina 10.15 起加载，Mojave 10.14 不加载）。
 
 ## Wi-Fi 驱动矩阵
 

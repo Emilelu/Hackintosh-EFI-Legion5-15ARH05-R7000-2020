@@ -23,11 +23,12 @@
 | 蓝牙 | `IntelBluetoothFirmware` / `IntelBTPatcher` | 2.5.2 | Intel 蓝牙固件与补丁（**emulatorchen fork**，勿用官方版） |
 | | `IntelBluetoothInjector` | 2.5.2 | ≤ Big Sur（MaxKernel 20.99.99） |
 | | `BlueToolFixup`（修复版） | 2.7.3 | Monterey+，含 AirPods 无声修复 ⚠️ 勿更新，见下文 |
-| USB | `GenericUSBXHCI` | 1.3.0b2 | AMD XHCI 控制器驱动，Big Sur+ ⚠️ 修改版勿更新 |
+| USB | `AMDXHCIPreflight` | 3.1.1 | 自研 Renoir（1022:1639）xHCI 预初始化并交给 Apple 驱动（[Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight)，MinKernel 19.0.0） |
 | | `USBMap` | 1.1 | 预生成 USB 映射（全版本；思路来自 win10Q），默认 config 使用 |
 | | `USBWakeFixup` | 1.0 | 配合 `SSDT-USBW.aml` 与 `acpi-wake-type`，修复 USB 唤醒后屏幕不亮 |
 | 存储 | `NVMeFix` | 1.1.4 | NVMe 电源管理与兼容性修复（见下文说明） |
-| | `PC711ProbeForce` | 1.8.1 | 强制驱动 macOS 不支持的 NVMe（仅 11–15），默认启用，见下文 |
+| | `PC611Probe` | 1.2.9 | 自研 SK hynix PC611 NVMe MSI-X 兼容修复（macOS 12–26），默认启用，见下文 |
+| | `PC611ProbeLegacy` | 1.2.9 | 自研 PC611 的 Big Sur（11）MSI-X 重分配版本（MinKernel 20 / MaxKernel 20.99.99） |
 | | `CtlnaAHCIPort` / `SATA-unsupported` | 341.0.2 / 0.9.2 | SATA 控制器支持（Big Sur+ / Catalina 及以下） |
 | 输入 | `VoodooPS2Controller` | 2.3.8 | PS/2 键盘 |
 | | `VoodooI2C` + `VoodooI2CHID` | 2.9.1 | I2C 触摸板 |
@@ -45,7 +46,8 @@
 |:---|:---|
 | `BlueToolFixup.kext` 2.7.3 | 来自 [BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) 的修复版，含 A2DP 时钟读取补丁；官方版无此修复，替换后 AirPods 将再度无声（配套 `-btlfxa2dpcheck` 也会失效） |
 | `IntelBluetoothFirmware` / `IntelBTPatcher` / `IntelBluetoothInjector` 2.5.2 | 来自 [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) 第三方 fork，修复 HID 设备无法连接；官方版无此修复。更新只跟该 fork |
-| `GenericUSBXHCI.kext` 1.3.0b2 | 为 Big Sur+ 修改的 AMD XHCI fork；官方 RehabMan 版无 AMD 适配 |
+| `AMDXHCIPreflight.kext` 3.1.1 | [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) 本机自研 xHCI 预初始化 kext |
+| `PC611Probe.kext` / `PC611ProbeLegacy.kext` 1.2.9 | [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) 本机自研 PC611 NVMe MSI-X 修复 |
 | `USBMap.kext` 1.1 | 由 USBToolBox 导出的**本机预生成映射**，不是上游发布物（思路来自 win10Q） |
 | `CtlnaAHCIPort` / `SATA-unsupported` / `AppleMCEReporterDisabler` | 无官方 release 渠道的社区维护版，维持现状 |
 
@@ -53,23 +55,23 @@
 
 其余 kext 均可跟随官方更新。核对结果：
 
-- **已是最新**：ForgedInvariant 1.5.0、YogaSMC 1.5.3、ECEnabler 1.0.6、Innie 1.3.1、SMCProcessorAMD 1.0.1、PC711ProbeForce 1.8.1、SimpleHDA 1.0.1、HoRNDIS 9.2（官方早已停更）、RealtekRTL8111 3.0.4、AirportItlwm ≤ Sonoma（= itlwm 官方 v2.3.0，最新 release）与 Sequoia/Tahoe（= laobamac 2.4.0）。
+- **已是最新**：ForgedInvariant 1.5.0、YogaSMC 1.5.3、ECEnabler 1.0.6、Innie 1.3.1、SMCProcessorAMD 1.0.1、SimpleHDA 1.0.1、HoRNDIS 9.2（官方早已停更）、RealtekRTL8111 3.0.4、AirportItlwm ≤ Sonoma（= itlwm 官方 v2.3.0，最新 release）与 Sequoia/Tahoe（= laobamac 2.4.0）。
 - **本地高于官方 release**（CI 构建版，无需降级）：Lilu 1.7.3（官方 1.7.2；dortania CI 同为 1.7.3）、NootedRed 0.9.0（官方 0.8.10）、RestrictEvents 1.1.7（官方 1.1.6）、BrightnessKeys 1.0.4（官方 1.0.3）、NVMeFix 1.1.4（官方 1.1.3）、VoodooPS2Controller 2.3.8。
 - **本次已更新**：VirtualSMC 家族 1.3.8 → **1.3.9**（dortania CI b5c62c2）；2026-11 更新 AppleALC 1.9.8 → **1.9.9**、SimpleHDA 1.0.0 → **1.0.1**，VoodooI2C（含 VoodooGPIO）/ VoodooI2CHID / ForgedInvariant / Lilu 换用实机验证过的构建（版本号未变）。
 - **OpenCore 本体**：已更新至 **1.0.9 dev**（dortania 78d5ff8，2026-10-23），替换了 `BOOTx64.efi`、`OpenCore.efi`、`OpenRuntime.efi`、`OpenCanopy.efi`、`ResetNvramEntry.efi`；`HfsPlus.efi` 保持 OcBinaryData 版。两份 config 均通过 ocvalidate (1.0.9) 校验（1.0.9 起每个 Drivers 条目必填 `HideVerbose`，已补齐）。
 
 更新方法：从各官方仓库 release 下载，整体替换 `EFI/OC/Kexts/<名称>.kext` 目录即可，config 无需改动（BundlePath 不变；若版本有变建议同步 Comment 版本戳）。特殊渠道：蓝牙跟 [emulatorchen fork](https://github.com/emulatorchen/IntelBluetoothFirmware)，Sequoia/Tahoe 网卡跟 [laobamac/itlwm](https://github.com/laobamac/itlwm/releases)，NootedRed 跟 ChefKiss CI。
 
-## PC711ProbeForce（NVMe 强驱，默认启用）
+## PC611Probe / PC611ProbeLegacy（出厂 PC611 的 MSI-X 修复，默认启用）
 
-[PC711Probe](https://github.com/hrx114514x/PC711Probe)（v1.8.1）为 Lilu 插件，修复 macOS 11–15 上部分 NVMe 的 Identify 超时 panic（macOS 26 已原生支持 PC711）。官方实机验证过 SK hynix PC711 / BC711 / BC511 与三星 PM991；**据网友反馈，其他型号的 NVMe 也能正常工作**。
+[PC611Probe](https://github.com/Emilelu/PC611Probe)（v1.2.9）是自研的 SK hynix PC611（`1C5C:1639`）NVMe MSI-X 中断兼容修复：
 
-- `PC711ProbeForce.kext` 是 Force 版：**强制让 macOS 原生不支持的 NVMe 也能运行**，本 EFI 默认启用（MaxKernel 24.99.99 封顶，即仅 macOS 11–15 加载；macOS 26 原生支持无需加载），用于替代旧的 SSDT 屏蔽出厂盘位方案。
-- 不受硬盘位限制：出厂 PC611 在任何盘位都由它处理。
-- ⚠️ 标准版 `PC711Probe.kext` 与 Force 版绝不可同时启用；本 EFI 仅内置 Force 版（标准版已移除，需要时从上游 release 自取并先禁用 Force）。
-- 10.14–10.15 低于其 MinKernel（20）：不加载；该版本下出厂盘不会触发 panic，仅不可用。
-- 更新渠道：[PC711Probe releases](https://github.com/hrx114514x/PC711Probe/releases)。
+- `PC611Probe.kext`（MinKernel 21.0.0，macOS 12–26）：在 `IONVMeFamily` 之前先把设备中断配置成 MSI-X；失败时清除 `interruptVectorsResolved` 重试，并提供 Lilu 运行时路由后备。macOS 26 走延后到 `IONVMeController::CreateDeviceInterrupt` 的路径。诊断：`nvram -p | grep PC611Probe`；`-pc611poff` 关闭、`-pc611pdbg` 调试日志；需要 Lilu 先加载。
+- `PC611ProbeLegacy.kext`（MinKernel 20.0.0 / MaxKernel 20.99.99，macOS 11 Big Sur）：通过 `IOPCIMessagedInterruptController` 释放并重分配 MSI-X 向量；不依赖 Lilu。该路径无真机 macOS 11 验证。
+- 10.14–10.15 低于最低内核要求（不加载）：该版本下出厂盘不可用，但不会触发 panic。
+- 不受硬盘位限制：出厂 PC611 在任何盘位都由 PC611Probe 处理。
+- 更新渠道：[Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe)。
 
 ## NVMeFix 是否需要？
 
-**建议保留**。系统盘 WD SN570 为非 Apple NVMe，NVMeFix 提供其电源管理（APST）修复，可降低睡眠唤醒时 NVMe 掉盘 / panic 的概率；与 PC711ProbeForce（默认启用）互不冲突，开销可忽略。
+**建议保留**。系统盘 WD SN570 为非 Apple NVMe，NVMeFix 提供其电源管理（APST）修复，可降低睡眠唤醒时 NVMe 掉盘 / panic 的概率；与 PC611Probe（默认启用）互不冲突，开销可忽略。

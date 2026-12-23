@@ -608,17 +608,17 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>GenericUSBXHCI.kext</string>
+				<string>AMDXHCIPreflight.kext</string>
 				<key>Comment</key>
-				<string>V1.3.0b2 |  | SimpleKaruzi</string>
+				<string>V3.1.1 | v2.0.0 | Renoir 1022:1639 xHCI preflight | hands over to AppleUSBXHCIPCI</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
-				<string>Contents/MacOS/GenericUSBXHCI</string>
+				<string>Contents/MacOS/AMDXHCIPreflight</string>
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>
-				<string>20.0.0</string>
+				<string>19.0.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
@@ -2333,14 +2333,14 @@
 			<key>AdviseFeatures</key>
 			<false/>
 			<key>MLB</key>
-				<string></string>
+			<string></string>
 			<key>MaxBIOSVersion</key>
 			<false/>
 			<key>ProcessorType</key>
 			<integer>3841</integer>
 			<key>ROM</key>
-				<data>
-				</data>
+			<data>
+			</data>
 			<key>SpoofVendor</key>
 			<true/>
 			<key>SystemMemoryStatus</key>
@@ -2348,9 +2348,9 @@
 			<key>SystemProductName</key>
 			<string>MacBookPro16,2</string>
 			<key>SystemSerialNumber</key>
-				<string></string>
+			<string></string>
 			<key>SystemUUID</key>
-				<string></string>
+			<string></string>
 		</dict>
 		<key>UpdateDataHub</key>
 		<true/>
