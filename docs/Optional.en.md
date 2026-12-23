@@ -9,7 +9,7 @@
 - `one-key-hidpi-mod`: compatible with Ventura and below only.
 - `BetterDisplay`: Sonoma and above (activation tool: <https://macked.app/tools/betterdisplay.php>); may stutter slightly while running.
 - **Manual display-HiDPI tutorial (no one-key tools)** — pcbeta thread: <https://bbs.pcbeta.com/forum.php?mod=viewthread&tid=1950179>
-- **Internal HiDPI on macOS 26 (hidden-mode route)**: HiDPI modes live in WindowServer's private mode table (not in the public CG list); the NVIDIA experimental branch generates them with the 12-byte desktop-size override + `nvfbhidpi=1` and switches with the FineDisplay CLI — see that branch's [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/experimental-nvidia-gtx1650/docs/hidpi/README.md).
+- **Internal HiDPI (NVIDIA dGPU route)**: applies to the new [main](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main) branch only — see [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/main/docs/hidpi/README.md); this old branch does not use the NVIDIA driver.
 
 ## Essential community scripts
 
@@ -51,17 +51,8 @@ Try [CompositorPacer](https://github.com/githubzijian/CompositorPacer): an invis
 
 ## arm64 apps (Maclator)
 
-[Maclator](https://github.com/linuxkid473/maclator) is a "reverse Rosetta": it loads the real arm64 userland (dyld plus the arm64e dyld shared cache, downloaded by you from Apple's servers) together with an arm64 Mach-O and runs the arm64 code with an interpreter plus an x86-64 JIT; syscalls go to the x86-64 host kernel and Metal calls can be bridged to the host GPU. The point is to keep apps that ship arm64 only within reach on x86-64. It is an experimental research project — note:
+[Maclator](https://github.com/linuxkid473/maclator) is a "reverse Rosetta": it loads the real arm64 userland (dyld plus the arm64e dyld shared cache, downloaded by you from Apple's servers) together with an arm64 Mach-O and runs the arm64 code with an interpreter plus an x86-64 JIT; syscalls go to the x86-64 host kernel and Metal calls can be bridged to the host GPU. It is an experimental research project — note:
 
-- It is designed for and verified on **Intel Macs** (Core i5-4440 + macOS 26.7); **verified working on this machine (R7000, Ryzen 7 4800H + GTX 1650, macOS 26.7.4)**: `maclator --selftest-jit dpreg 20000` passes (`mismatch=0`), an arm64 hello runs, and all Metal-bridge tests in `tests/gpu/metal_render_reflection.m` pass on the NVMTL/NVK device;
+- It is designed for and verified on **Intel Macs** (Core i5-4440 + macOS 26.7); this branch is the old AMD iGPU setup and is untested (whether the JIT and Metal bridge work here is up to you; see the measured notes on the NVIDIA main branch in [main's Optional](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/main/docs/Optional.en.md));
 - Requires a macOS 26 host, Xcode Command Line Tools and a Rust toolchain, about 10 GB of free disk, plus a one-time ≈5.5 GB download of the arm64e dyld shared cache;
-- arm64 CLI tools, a small AppKit app, VS Code and Chromium (with GPU acceleration) are reported working; audio, most IOKit hardware, sandboxed apps and `CAMetalLayer`-based apps are not;
-- **GPU acceleration pitfall for Electron/Chromium apps**: ANGLE disables its Metal backend on NVIDIA GPUs by default (`disableMetalOnNvidia`). On this machine's GTX 1650 (NVMTL/NVK) the Electron GPU process logs `eglInitialize Metal failed with error EGL_NOT_INITIALIZED`, exits, and Chromium falls back to software rendering (`--use-gl=disabled`), which is very laggy. Override that ANGLE feature:
-
-  ```bash
-  maclator "/Applications/DeepSeek Harness.app" --no-sandbox \
-    --disable-angle-features=disableMetalOnNvidia --disable-gpu-watchdog
-  ```
-
-  For example, the DeepSeek Harness (arm64-only Electron app) launcher `~/bin/deepseek-harness` does exactly this; after the fix there are no EGL errors and the GPU process no longer carries `--use-gl=disabled`;
-- **Preparing the sysroot**: `scripts/fetch-sysroot.sh` needs an `ipsw` built with `DisableAcceptRangesHeaderCheck = true` (e.g. a self-built `~/bin/ipsw-patched`); if `ipsw download appledb` hangs, use `26.6.2` (25G83) directly or `--api`; the cache on this machine lives at `~/maclator-sysroot/25G83__Mac14,2` (≈5.5 GB).
+- arm64 CLI tools, a small AppKit app, VS Code and Chromium (with GPU acceleration) are reported working; audio, most IOKit hardware, sandboxed apps and `CAMetalLayer`-based apps are not.

@@ -2,6 +2,8 @@
 
 > Language: [English](./README.en.md) | 中文（本页）
 
+> ⚠️ **归档分支（`legacy-igpu`，不再维护）**：本分支仅保留旧的核显（NootedRed）方案，支持 macOS 10.15–26。当前主线为 [`main`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main)：NVIDIA GTX 1650 独显直连（dGPU-only），仅支持 macOS 15 / 26，AirDrop 可用（4K 152Hz 12bit、内屏 HiDPI 等）。本分支与 main 的 BIOS 模式、config、kext 互不通用。
+
 Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H）专用 OpenCore EFI（OpenCore 1.0.9 dev），基于 SimpleKaruzi 的 EFI 深度调校，力求开箱即用。
 
 - **支持范围**：实测 Catalina (10.15) ～ Tahoe (26)；Mojave (10.14) 为理论支持，未实测。
@@ -79,7 +81,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | 主板 | LENOVO LNVNB161216 | AMD 平台笔记本（海外对应机型：Lenovo Legion 5 15ARH05） |
 | BIOS | EUCN41WW (2023-09-20) | UEFI，Secure Boot 已在 BIOS 内禁用 |
 | CPU | AMD Ryzen 7 4800H (Renoir) | 8 核心 16 线程 |
-| 独立显卡 | NVIDIA GeForce GTX 1650 | macOS 无官方驱动，日常使用已通过 `SSDT-Disable_GPU_GPP0.aml` 屏蔽；社区驱动见 [experimental 分支](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650)：dGPU-only 已可用（4K 152Hz 12bit、内屏 HiDPI、亮度），驱动分支 `feat/r7000-vram-mode6` |
+| 独立显卡 | NVIDIA GeForce GTX 1650 | macOS 无官方驱动，日常使用已通过 `SSDT-Disable_GPU_GPP0.aml` 屏蔽；社区驱动见 [main 分支](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main)：NVIDIA GTX 1650 独显直连，仅支持 macOS 15 / 26，AirDrop 可用（4K 152Hz 12bit、内屏 HiDPI、亮度），驱动分支 `feat/r7000-vram-mode6` |
 | 核显 | AMD Radeon(TM) Graphics (Renoir) | 已通过 UMAF 解锁并将显存设为 4G（NootedRed 最低 512M，建议 ≥1G） |
 | 内建显示器 | LQ156T1JW05 | 2560x1440 @ 165Hz，连接核显（自行更换），EDID 已注入 config |
 | 有线网卡 | Realtek RTL8168/8111 | 设备 ID `10EC-8168` |
@@ -91,7 +93,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | 触摸板 | SYNA2BA6 | I2C HID，VoodooI2C 轮询模式驱动 |
 | 键盘 | PS/2 (FUJ7401) | VoodooPS2Controller 驱动 |
 
-## 新驱动方案与实验分支出处
+## 新驱动方案与来源
 
 | 项 | 出处 |
 |:---|:---|
@@ -99,9 +101,9 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | SimpleHDA：恢复 Tahoe 移除的 AppleHDA（laobamac） | <https://github.com/laobamac/SimpleHDA> |
 | USB 预生成映射新思路（win10Q，B 站视频） | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
 | IntelBluetoothFirmware 第三方 fork（修复 HID 连接，勿用官方版） | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
-| nullmoth/nvidia-macos-driver：NVIDIA 社区驱动（Turing 及更新；主分支保持核显方案） | <https://github.com/nullmoth/nvidia-macos-driver> |
+| nullmoth/nvidia-macos-driver：NVIDIA 社区驱动（Turing 及更新；新主分支 main 采用独显直连方案） | <https://github.com/nullmoth/nvidia-macos-driver> |
 | ↳ 驱动分支 `feat/r7000-vram-mode6` 与上游 PR #804（DSC/HBR2、RM vblank fallback、文档） | <https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6> · <https://github.com/nullmoth/nvidia-macos-driver/pull/804> |
-| ↳ 实验分支 experimental-nvidia-gtx1650（N 卡实验 config） | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650> |
+| ↳ 主分支 main（NVIDIA GTX 1650 独显直连，macOS 15 / 26） | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main> |
 
 ## 后记
 

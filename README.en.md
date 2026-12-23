@@ -2,6 +2,8 @@
 
 > Language: English (this page) | [中文](./README.md)
 
+> ⚠️ **Archived branch (`legacy-igpu`, no longer maintained)**: this branch keeps only the old iGPU (NootedRed) setup, supporting macOS 10.15–26. The current mainline is [`main`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main): NVIDIA GTX 1650 discrete-only (dGPU-only), macOS 15 / 26 only, AirDrop working (4K 152Hz 12-bit, internal HiDPI, etc.). BIOS mode, config and kexts are not interchangeable with main.
+
 OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold internationally as the Lenovo Legion 5 15ARH05, AMD Ryzen 7 4800H) — OpenCore 1.0.9 dev, deeply tuned from SimpleKaruzi's EFI, aiming to work out of the box.
 
 - **Supported range**: tested Catalina (10.15) – Tahoe (26); Mojave (10.14) is theoretically supported, untested.
@@ -79,7 +81,7 @@ The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_opt
 | Mainboard | LENOVO LNVNB161216 | AMD-platform laptop (international model: Lenovo Legion 5 15ARH05) |
 | BIOS | EUCN41WW (2023-09-20) | UEFI, Secure Boot disabled in BIOS setup |
 | CPU | AMD Ryzen 7 4800H (Renoir) | 8 cores / 16 threads |
-| Discrete GPU | NVIDIA GeForce GTX 1650 | No official macOS driver; daily use keeps it blocked via `SSDT-Disable_GPU_GPP0.aml`. The community driver lives on the [experimental branch](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650): the dGPU-only setup now works (4K 152Hz 12-bit, internal HiDPI, brightness), driver branch `feat/r7000-vram-mode6` |
+| Discrete GPU | NVIDIA GeForce GTX 1650 | No official macOS driver; daily use keeps it blocked via `SSDT-Disable_GPU_GPP0.aml`. The community driver lives on the [main branch](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main): NVIDIA GTX 1650 discrete-only, macOS 15 / 26 only, AirDrop working (4K 152Hz 12-bit, internal HiDPI, brightness), driver branch `feat/r7000-vram-mode6` |
 | iGPU | AMD Radeon(TM) Graphics (Renoir) | Unlocked via UMAF with VRAM set to 4G (NootedRed needs at least 512M, ≥1G recommended) |
 | Internal display | LQ156T1JW05 | 2560x1440 @ 165Hz, wired to the iGPU (swapped by the author); EDID injected into the config |
 | Ethernet | Realtek RTL8168/8111 | Device ID `10EC-8168` |
@@ -91,7 +93,7 @@ The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_opt
 | Trackpad | SYNA2BA6 | I2C HID, driven by VoodooI2C in polling mode |
 | Keyboard | PS/2 (FUJ7401) | Driven by VoodooPS2Controller |
 
-## New driver solutions & experimental branch sources
+## New driver solutions & sources
 
 | Item | Source |
 |:---|:---|
@@ -99,9 +101,9 @@ The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_opt
 | SimpleHDA: restores AppleHDA removed in Tahoe (laobamac) | <https://github.com/laobamac/SimpleHDA> |
 | New pre-generated USB mapping idea (win10Q, Bilibili video) | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
 | IntelBluetoothFirmware third-party fork (fixes HID connections; do not use the official build) | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
-| nullmoth/nvidia-macos-driver: NVIDIA community driver (Turing and newer; the main branch keeps the iGPU setup) | <https://github.com/nullmoth/nvidia-macos-driver> |
+| nullmoth/nvidia-macos-driver: NVIDIA community driver (Turing and newer; the new main branch uses the dGPU-only setup) | <https://github.com/nullmoth/nvidia-macos-driver> |
 | ↳ driver branch `feat/r7000-vram-mode6` and upstream PR #804 (DSC/HBR2, RM vblank fallback, docs) | <https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6> · <https://github.com/nullmoth/nvidia-macos-driver/pull/804> |
-| ↳ experimental branch experimental-nvidia-gtx1650 (NVIDIA experiment config) | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650> |
+| ↳ main branch (NVIDIA GTX 1650 dGPU-only, macOS 15 / 26) | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main> |
 
 ## Afterword
 

@@ -25,6 +25,7 @@
 | | `BlueToolFixup`（修复版） | 2.7.3 | Monterey+，含 AirPods 无声修复 ⚠️ 勿更新，见下文 |
 | USB | `GenericUSBXHCI` | 1.3.0b2 | AMD XHCI 控制器驱动，Big Sur+ ⚠️ 修改版勿更新 |
 | | `USBMap` | 1.1 | 预生成 USB 映射（全版本；思路来自 win10Q），默认 config 使用 |
+| | `USBWakeFixup` | 1.0 | 配合 `SSDT-USBW.aml` 与 `acpi-wake-type`，修复 USB 唤醒后屏幕不亮 |
 | 存储 | `NVMeFix` | 1.1.4 | NVMe 电源管理与兼容性修复（见下文说明） |
 | | `PC711ProbeForce` | 1.8.1 | 强制驱动 macOS 不支持的 NVMe（仅 11–15），默认启用，见下文 |
 | | `CtlnaAHCIPort` / `SATA-unsupported` | 341.0.2 / 0.9.2 | SATA 控制器支持（Big Sur+ / Catalina 及以下） |

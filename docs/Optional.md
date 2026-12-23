@@ -9,7 +9,7 @@
 - `one-key-hidpi-mod`：仅兼容 Ventura 及以下。
 - `BetterDisplay`：适配 Sonoma 及以上（激活工具：<https://macked.app/tools/betterdisplay.php>），运行时可能轻微卡顿。
 - **区别于一键工具的手动开启显示器 HiDPI 教程**（远景帖）：<https://bbs.pcbeta.com/forum.php?mod=viewthread&tid=1950179>
-- **macOS 26 内屏 HiDPI（隐藏模式路线）**：HiDPI 模式在 WindowServer 私有模式表里、CG 公开列表看不到；NVIDIA 实验分支用 12 字节 desktop-size override + `nvfbhidpi=1` 生成、FineDisplay CLI 切换，见该分支 [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/experimental-nvidia-gtx1650/docs/hidpi/README.md)。
+- **内屏 HiDPI（NVIDIA 独显路线）**：仅适用于新主分支 [main](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/main)，见 [docs/hidpi](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/main/docs/hidpi/README.md)；本旧分支不使用 NVIDIA 驱动。
 
 ## 常用脚本
 
@@ -51,17 +51,8 @@ OpenCore **没有**「记住上次启动」的开关，能做的只有「设定�
 
 ## arm64 应用（Maclator）
 
-[Maclator](https://github.com/linuxkid473/maclator) 是"反向 Rosetta"：把真正的 arm64 用户态（dyld 与 arm64e dyld 共享缓存，由你自行从 Apple 服务器下载）与 arm64 Mach-O 一起加载，用解释器 + x86-64 JIT 执行，系统调用交给 x86-64 宿主内核，Metal 调用可桥接到宿主 GPU。用途是让只发 arm64 的新应用在 x86-64 上还有一试的余地。属实验性研究项目，注意：
+[Maclator](https://github.com/linuxkid473/maclator) 是"反向 Rosetta"：把真正的 arm64 用户态（dyld 与 arm64e dyld 共享缓存，由你自行从 Apple 服务器下载）与 arm64 Mach-O 一起加载，用解释器 + x86-64 JIT 执行，系统调用交给 x86-64 宿主内核，Metal 调用可桥接到宿主 GPU。属实验性研究项目，注意：
 
-- 作者按 **Intel Mac** 设计，并在 Intel Core i5-4440 + macOS 26.7 上验证；**本机（R7000，Ryzen 7 4800H + GTX 1650，macOS 26.7.4）实测可用**：`maclator --selftest-jit dpreg 20000` 通过（`mismatch=0`），arm64 hello 与 `tests/gpu/metal_render_reflection.m` 的 Metal 桥测试（NVMTL/NVK）全部 PASS；
+- 作者按 **Intel Mac** 设计，并在 Intel Core i5-4440 + macOS 26.7 上验证；本分支是 AMD 核显旧方案，未验证（JIT 与 Metal 桥在本机能否工作需自测；NVIDIA 主分支上的实测记录见 [main 的 Optional](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/blob/main/docs/Optional.md)）；
 - 需 macOS 26 宿主、Xcode 命令行工具与 Rust 工具链，约 10 GB 空闲磁盘，首次还要下载约 5.5 GB 的 arm64e dyld 共享缓存；
-- 已跑通 arm64 命令行工具、小型 AppKit 应用、VS Code 与 Chromium（含 GPU 加速）；音频、多数 IOKit 硬件、沙盒应用与 `CAMetalLayer` 类应用尚不支持；
-- **Electron/Chromium 应用的 GPU 加速坑**：ANGLE 的 Metal 后端默认对 NVIDIA GPU 关闭（`disableMetalOnNvidia`），本机 GTX 1650（NVMTL/NVK）下 Electron 的 GPU 进程会报 `eglInitialize Metal failed with error EGL_NOT_INITIALIZED` 并退出，回退到 `--use-gl=disabled` 纯软件渲染，界面非常卡。给应用加 ANGLE feature override 关掉该检查即可：
-
-  ```bash
-  maclator "/Applications/DeepSeek Harness.app" --no-sandbox \
-    --disable-angle-features=disableMetalOnNvidia --disable-gpu-watchdog
-  ```
-
-  例如 DeepSeek Harness（arm64-only Electron 应用）的启动器 `~/bin/deepseek-harness` 就是这样写的；修复后日志不再出现 EGL 报错，GPU 进程也不再带 `--use-gl=disabled`；
-- **准备 sysroot**：`scripts/fetch-sysroot.sh` 需要打过 `DisableAcceptRangesHeaderCheck = true` 补丁的 `ipsw`（可自行编译为 `~/bin/ipsw-patched`）；若 `ipsw download appledb` 卡住，可直接用 `26.6.2`（25G83）或加 `--api`；本机缓存放在 `~/maclator-sysroot/25G83__Mac14,2`（≈5.5 GB）。
+- 已跑通 arm64 命令行工具、小型 AppKit 应用、VS Code 与 Chromium（含 GPU 加速）；音频、多数 IOKit 硬件、沙盒应用与 `CAMetalLayer` 类应用尚不支持。

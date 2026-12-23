@@ -3,4 +3,7 @@
 # burned (publicly leaked) identity. Enabled repo-locally via:
 #   git config core.hooksPath .githooks
 # Bypass with `git commit --no-verify` only if you know exactly why.
+if command -v python3 >/dev/null 2>&1; then
+  exec python3 "$(git rev-parse --show-toplevel)/tools/scrub-smbios.py"
+fi
 exec python "$(git rev-parse --show-toplevel)/tools/scrub-smbios.py"

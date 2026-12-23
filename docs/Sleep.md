@@ -66,7 +66,7 @@
 2. **Instant Wake**：内部 USB hub 的 GPE 0x19 噪声 → `GPRW`、`USBWakeFixup` 等软件过滤 failed to consistently block。
 3. **SSDT-SLEEP**：Darwin 下把 XHC0/XHC1 的 `_STA` 置 0 → 稳定睡眠、不耗电。代价是键盘/鼠标不能唤醒，只能**电源键/开盖**。配套 `SSDT-PTSWAK`（醒后关 dGPU）和 `SSDT-EXT3-WSC`（唤醒黑屏）。
 
-**不能照抄**：它的 `SSDT-PTSWAK` 顶层调 `\_SB.PCI0.GPP0.PEGP._ON/_OFF`（它的内屏方案是核显）。本机内屏挂在 NVIDIA 上（dGPU-only）时调 `PEGP._OFF` 直接黑屏 → 只借思路，表按本机命名空间重写。
+**不能照抄**：它的 `SSDT-PTSWAK` 顶层调 `\_SB.PCI0.GPP0.PEGP._ON/_OFF`（它的内屏方案是核显）。NVIDIA 独显直连（main 分支）下调 `PEGP._OFF` 会直接黑屏 → 只借思路，表按本机命名空间重写。
 
 ### 2.2 同模同 CPU 的其它 R7000 2020 帖子
 
@@ -88,7 +88,7 @@
 - [amd-osx 6501](https://forum.amd-osx.com/threads/sleep-function-broken-on-legion-5-pro-2021-black-screen.6501/)：Legion 5 Pro 2021 黑屏帖；答复「最常见是 USB 配置 / 没有 USB kext」。
 - [NootedRed #267](https://github.com/ChefKissInc/NootedRed/issues/267)（唤醒后亮 1 秒黑屏，系统还在）、[#228](https://github.com/ChefKissInc/NootedRed/issues/228)（唤醒超时 panic）、[discussion #231](https://github.com/ChefKissInc/NootedRed/discussions/231)（长时间睡后黑屏）—— 都是 NootedRed 的已知报告，没有官方修法。
 
-### 2.4 NVIDIA 驱动侧（当前实验分支是 dGPU-only）
+### 2.4 NVIDIA 驱动侧（主分支 main 是 dGPU-only）
 
 [nullmoth/nvidia-macos-driver — docs/SLEEP-WAKE.md](https://github.com/nullmoth/nvidia-macos-driver/blob/main/docs/SLEEP-WAKE.md)：系统睡眠支持从 2.0.3 起，测试平台是 RTX 5050 + macOS 15.8.1 + MacPro7,1（**不是本机**）。判据：`nvrm-pm` 应 `running` → `suspended` → `running`，`lost (resume failed)` = GPU 侧 resume 失败；`debug.nvaccel_vm_sticky` 默认 1 必须保；不要 `-nvrmnopm`。该文也提「每分钟 DarkWake 是固件 USB wake GPE（他们板子是 0x6D）→ GPRW→XPRW + SSDT-GPRW」。
 
@@ -101,17 +101,17 @@
 | 以上都无效、**仍秒醒**，能接受键鼠不能唤醒 | **C** | `SSDT-SLEEP-USBFIX.aml` 227 B：Darwin 下 XHC0/XHC1 `_STA=0`；只能电源键/开盖 |
 | 醒来**整机冻结** / 时间跳变 | **D（只备案，不先做）** | 社区 hoaug 的 CpuTscSync 说法 vs 本机决策 #2 锁 ForgedInvariant；不做 |
 
-**A 的具体差异（相对现行 config）**：ACPI.Add 末位加 `SSDT-PTSWAK.aml`（Enabled），ACPI.Patch 加两条 rename 且限定 DSDT。`SSDT-EXT3.aml` 已在 main 的 ACPI 目录里（133 B，当前禁用）。旧 `kits/sleep` 的 374 B `SSDT-PTSWAK` ≠ main 里的 118 B 占位表（那个只 `ZPTS(Arg0)` + `EXT3(3)`，没探针/没 LID 兜底）；用旧 kit `kits/sleep/acpi/SSDT-PTSWAK.aml` 的 v2。
+**A 的具体差异（相对现行 config）**：ACPI.Add 末位加 `SSDT-PTSWAK.aml`（Enabled），ACPI.Patch 加两条 rename 且限定 DSDT。`SSDT-EXT3.aml` 已在本分支的 ACPI 目录里（133 B，当前禁用）。旧 `docs/sleep/candidates` 的 374 B `SSDT-PTSWAK` ≠ 本分支 ACPI 里的 118 B 占位表（那个只 `ZPTS(Arg0)` + `EXT3(3)`，没探针/没 LID 兜底）；用旧 kit `docs/sleep/candidates/SSDT-PTSWAK.aml` 的 v2。
 
-**B 的现状**：main 的 `SSDT-GPRW.aml` 88 B、`ACPI.Patch[8]` 的 `GPRW→XPRW`、`ACPI.Add[10]` 的条目都在，只是 `Enabled=false`。该表对 Arg0==0x19 返回 `{0x6D,0}`，其余转 `XPRW`。这同时会把 GPE 0x19 哑掉 → 键鼠不能唤醒，只电源键/开盖。旧 `kits/sleep` 说 B「不可交付」是指它那份 12-07 baseline 没有该表；**main 仓库本来就自带** 88 B 表，直接启用可用。
+**B 的现状**：本分支的 `SSDT-GPRW.aml` 88 B、`ACPI.Patch[8]` 的 `GPRW→XPRW`、`ACPI.Add[10]` 的条目都在，只是 `Enabled=false`。该表对 Arg0==0x19 返回 `{0x6D,0}`，其余转 `XPRW`。这同时会把 GPE 0x19 哑掉 → 键鼠不能唤醒，只电源键/开盖。旧 `docs/sleep/candidates` 说 B「不可交付」是指它那份 12-07 baseline 没有该表；**本分支仓库本来就自带** 88 B 表，直接启用可用。
 
-**C** 用 `kits/sleep/acpi/SSDT-SLEEP-USBFIX.aml`（227 B），Darwin 下 XHC0/XHC1 `_STA=0`；注意 `SSDT-USB-Reset.aml` 已对 XHC0.RHUB/XHC1.RHUB 做 Darwin `_STA=0`（启用中），C 是否真拔掉设备未真机验。
+**C** 用 `docs/sleep/candidates/SSDT-SLEEP-USBFIX.aml`（227 B），Darwin 下 XHC0/XHC1 `_STA=0`；注意 `SSDT-USB-Reset.aml` 已对 XHC0.RHUB/XHC1.RHUB 做 Darwin `_STA=0`（启用中），C 是否真拔掉设备未真机验。
 
 **不要做**：`_S3` 注入（已有）；`PEGP _ON/_OFF`（本机内屏在 NVIDIA）；`SSDT-AWAC`/`RTC0`/`SBUS`；`HibernationFixup` 等；`-nvrmnopm`。`pmset` 的 `hibernatemode=0` 等已可作一次性准备（需用户确认再写）。
 
 ## 4. 下一步
 
-1. 跑 `kits/sleep/diag/sleep-00-diag.command` 只读诊断（`pmset -g log` 的 Sleep/Wake/DarkWake、`nvrm-pm`、`debug.nvaccel_vm_sticky`、`SLPM` 探针、kext 版本）。
+1. 跑 `docs/sleep/sleep-diag.command` 只读诊断（`pmset -g log` 的 Sleep/Wake/DarkWake、`nvrm-pm`、`debug.nvaccel_vm_sticky`、`SLPM` 探针、kext 版本）。
 2. 按输出定症状，只装对应候选 A/B/C；一次只动一个变量。
 3. 没有症状数据前，不做任何改动。
 

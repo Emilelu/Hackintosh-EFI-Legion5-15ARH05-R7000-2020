@@ -25,6 +25,7 @@
 | | `BlueToolFixup` (fixed build) | 2.7.3 | Monterey+, includes the AirPods no-sound fix ⚠️ do not update, see below |
 | USB | `GenericUSBXHCI` | 1.3.0b2 | AMD XHCI controller driver, Big Sur+ ⚠️ modified build, do not update |
 | | `USBMap` | 1.1 | Pre-generated USB map (all versions; idea from win10Q), used by the default config |
+| | `USBWakeFixup` | 1.0 | With `SSDT-USBW.aml` and `acpi-wake-type`, fixes the display staying dark after USB wake |
 | Storage | `NVMeFix` | 1.1.4 | NVMe power management & compatibility fixes (see below) |
 | | `PC711ProbeForce` | 1.8.1 | Forces unsupported NVMe drives to work (11–15 only), enabled by default, see below |
 | | `CtlnaAHCIPort` / `SATA-unsupported` | 341.0.2 / 0.9.2 | SATA controller support (Big Sur+ / Catalina and below) |

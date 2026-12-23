@@ -88,7 +88,7 @@ The README "Fixing Sleep" of [hoaug-tran/Lenovo-Legion-7-16ACHG6-Hackintosh](htt
 - [amd-osx 6501](https://forum.amd-osx.com/threads/sleep-function-broken-on-legion-5-pro-2021-black-screen.6501/): Legion 5 Pro 2021 black screen thread; reply says "the commonest cause is a defective USB configuration or no USB kext".
 - [NootedRed #267](https://github.com/ChefKissInc/NootedRed/issues/267) (screen lights for 1 s then black after wake, system alive), [#228](https://github.com/ChefKissInc/NootedRed/issues/228) (wake timeout panic), [discussion #231](https://github.com/ChefKissInc/NootedRed/discussions/231) (black screen after long sleep) — known NootedRed reports with no official fix.
 
-### 2.4 NVIDIA driver side (the current experimental branch is dGPU-only)
+### 2.4 NVIDIA driver side (the main branch is dGPU-only)
 
 [nullmoth/nvidia-macos-driver — docs/SLEEP-WAKE.md](https://github.com/nullmoth/nvidia-macos-driver/blob/main/docs/SLEEP-WAKE.md): system sleep support starts at 2.0.3; tested on an RTX 5050 + macOS 15.8.1 + MacPro7,1 (**not this machine**). Check `nvrm-pm`: `running` → `suspended` → `running`; `lost (resume failed)` = GPU-side resume failed. Keep `debug.nvaccel_vm_sticky` at its default 1; do not add `-nvrmnopm`. The doc also notes that a minutely DarkWake is the firmware USB wake GPE (0x6D on their board) → `GPRW→XPRW` + `SSDT-GPRW`.
 
@@ -101,17 +101,17 @@ The README "Fixing Sleep" of [hoaug-tran/Lenovo-Legion-7-16ACHG6-Hackintosh](htt
 | A and B both fail, still **instant wake**, keyboard/mouse wake acceptable to lose | **C** | `SSDT-SLEEP-USBFIX.aml` 227 B: XHC0/XHC1 `_STA=0` under Darwin; power button/lid only |
 | **Whole system freezes** after wake / clock jumps | **D (record only, do not do yet)** | hoaug's CpuTscSync story vs the locked ForgedInvariant decision #2; skip |
 
-**A in detail (against the current config)**: append `SSDT-PTSWAK.aml` (Enabled) to ACPI.Add, add two DSDT-only renames to ACPI.Patch. `SSDT-EXT3.aml` is already in main's ACPI dir (133 B, disabled). The old `kits/sleep` 374 B `SSDT-PTSWAK` is not the 118 B placeholder in main (that one is only `ZPTS(Arg0)` + `EXT3(3)`, no probe / no LID fallback); use the old kit's v2 `kits/sleep/acpi/SSDT-PTSWAK.aml`.
+**A in detail (against the current config)**: append `SSDT-PTSWAK.aml` (Enabled) to ACPI.Add, add two DSDT-only renames to ACPI.Patch. `SSDT-EXT3.aml` is already in this branch's ACPI dir (133 B, disabled). The old `docs/sleep/candidates` 374 B `SSDT-PTSWAK` is not the 118 B placeholder in this branch (that one is only `ZPTS(Arg0)` + `EXT3(3)`, no probe / no LID fallback); use the old kit's v2 `docs/sleep/candidates/SSDT-PTSWAK.aml`.
 
-**B status**: main already has `SSDT-GPRW.aml` 88 B, `ACPI.Patch[8]` (`GPRW→XPRW`) and `ACPI.Add[10]` — all `Enabled=false`. The table returns `{0x6D,0}` for Arg0==0x19 and forwards the rest to `XPRW`. This also mutes GPE 0x19 → keyboard/mouse cannot wake, power button only. The old `kits/sleep` calling B "not deliverable" referred to its 12-07 baseline lacking the table; **main already ships** the 88 B table, enabling it works.
+**B status**: this branch already has `SSDT-GPRW.aml` 88 B, `ACPI.Patch[8]` (`GPRW→XPRW`) and `ACPI.Add[10]` — all `Enabled=false`. The table returns `{0x6D,0}` for Arg0==0x19 and forwards the rest to `XPRW`. This also mutes GPE 0x19 → keyboard/mouse cannot wake, power button only. The old `docs/sleep/candidates` calling B "not deliverable" referred to its 12-07 baseline lacking the table; **this branch already ships** the 88 B table, enabling it works.
 
-**C** uses `kits/sleep/acpi/SSDT-SLEEP-USBFIX.aml` (227 B): XHC0/XHC1 `_STA=0` under Darwin; note `SSDT-USB-Reset.aml` already sets `_STA=0` on XHC0.RHUB/XHC1.RHUB under Darwin (enabled) — whether C really removes devices is untested on hardware.
+**C** uses `docs/sleep/candidates/SSDT-SLEEP-USBFIX.aml` (227 B): XHC0/XHC1 `_STA=0` under Darwin; note `SSDT-USB-Reset.aml` already sets `_STA=0` on XHC0.RHUB/XHC1.RHUB under Darwin (enabled) — whether C really removes devices is untested on hardware.
 
 **Do not do**: `_S3` injection (already there); `PEGP _ON/_OFF` (this panel is on NVIDIA); `SSDT-AWAC`/`RTC0`/`SBUS`; `HibernationFixup` etc.; `-nvrmnopm`. `pmset` items such as `hibernatemode=0` are one-time prep only (ask the user before writing).
 
 ## 4. Next steps
 
-1. Run the read-only `kits/sleep/diag/sleep-00-diag.command` diagnosis (`pmset -g log` Sleep/Wake/DarkWake, `nvrm-pm`, `debug.nvaccel_vm_sticky`, the `SLPM` probe, kext versions).
+1. Run the read-only `docs/sleep/sleep-diag.command` diagnosis (`pmset -g log` Sleep/Wake/DarkWake, `nvrm-pm`, `debug.nvaccel_vm_sticky`, the `SLPM` probe, kext versions).
 2. Pick the candidate by the output — A / B / C — one variable at a time.
 3. No change before there is symptom data.
 
