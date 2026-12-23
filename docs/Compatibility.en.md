@@ -6,7 +6,7 @@
 
 ## Supported range
 
-This branch (`main`) **supports macOS 15 Sequoia and macOS 26 Tahoe only**, and requires **NVIDIA GTX 1650 discrete-only mode** (Switchable Graphics disabled in BIOS). For macOS 10.15–14 and the old iGPU (NootedRed) setup, use the archived [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/legacy-igpu) branch.
+This branch (`main`) **supports macOS 15 Sequoia and macOS 26 Tahoe only**, and requires **NVIDIA GTX 1650 discrete-only mode** (Switchable Graphics disabled in BIOS). For macOS 10.15–14 and the old iGPU (NootedRed) setup, use the archived [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/legacy-igpu) branch.
 
 ## Version differences at a glance
 

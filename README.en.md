@@ -1,4 +1,4 @@
-# Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H
+# Hackintosh-EFI-Legion5-15ARH05-R7000-2020
 
 > Language: English (this page) | [中文](./README.md)
 
@@ -8,7 +8,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 - **AirDrop works**: Wi-Fi uses ForbiddenItlwm (AWDL) + BTLEAdvFixup, with the current AWDL coexistence boot-args.
 - **Known remaining issue**: intermittent kernel panic, **suspected to be related to PCIe device interrupts, not confirmed yet**, still under long-term investigation — see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md).
 - **Known limitation**: with SIP disabled macOS system updates cannot complete; updating requires re-enabling SIP, but then the NVIDIA GPU driver stops working — see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md).
-- The old iGPU (NootedRed) setup lives on the [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/legacy-igpu) branch, supporting macOS 10.15–26, **archived and no longer maintained**.
+- The old iGPU (NootedRed) setup lives on the [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/legacy-igpu) branch, supporting macOS 10.15–26, **archived and no longer maintained**.
 - Installation screenshots: [Screenshots](./Screenshots) (Sequoia / Tahoe).
 
 > ⚠️ **Generate your own SMBIOS with OCAT before first use.** The shipped config has its identity blanked (`SystemSerialNumber` / `MLB` / `SystemUUID` empty, `ROM` zero-length). Booting it as-is makes Setup Assistant crash, then the machine powers off or reboots. Use [OCAT (OCAuxiliaryTools)](https://github.com/ic005k/OCAuxiliaryTools) to generate a fresh set for `MacBookPro16,2` into `PlatformInfo → Generic`, or fill in a valid serial plus a 6-byte ROM (the wired NIC MAC). Keep the identity local and never commit it back.

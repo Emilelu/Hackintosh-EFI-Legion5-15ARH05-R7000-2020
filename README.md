@@ -1,4 +1,4 @@
-# Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H
+# Hackintosh-EFI-Legion5-15ARH05-R7000-2020
 
 > Language: [English](./README.en.md) | 中文（本页）
 
@@ -8,7 +8,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 - **AirDrop 可用**：Wi-Fi 使用 ForbiddenItlwm（AWDL）+ BTLEAdvFixup，当前 boot-args 已包含 AWDL 共存调优。
 - **已知遗留问题**：偶发 kernel panic，**疑似与 PCIe 设备中断相关，尚未确认**，仍在长期排查中，见 [docs/KnownIssues.md](./docs/KnownIssues.md)。
 - **已知限制**：关闭 SIP 后无法完成系统更新；要更新必须恢复 SIP，但恢复后 NVIDIA 显卡驱动会失效，详见 [docs/KnownIssues.md](./docs/KnownIssues.md)。
-- 旧核显（NootedRed）方案保留在 [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/legacy-igpu) 分支，支持 macOS 10.15–26，**已归档、不再维护**。
+- 旧核显（NootedRed）方案保留在 [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Legion5-15ARH05-R7000-2020/tree/legacy-igpu) 分支，支持 macOS 10.15–26，**已归档、不再维护**。
 - 安装成果截图见 [Screenshots](./Screenshots)（Sequoia / Tahoe）。
 
 > ⚠️ **首次使用必须用 OCAT 生成三码。** 仓库内的 config 已清空 SMBIOS 身份（`SystemSerialNumber` / `MLB` / `SystemUUID` 为空，`ROM` 为 0 字节）。直接这样启动，首次进入设置助理时会闪退，随后自动关机或重启。请用 [OCAT（OCAuxiliaryTools）](https://github.com/ic005k/OCAuxiliaryTools) 为 `MacBookPro16,2` 生成一套新三码写入 `PlatformInfo → Generic`，或自行填入合法序列号与 6 字节 ROM（通常取有线网卡 MAC）。三码只保留在本地，不要提交回仓库。
