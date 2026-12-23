@@ -57,7 +57,7 @@ These kexts are modified, third-party forks or custom builds for this machine; *
 
 ## Updatable kexts
 
-The remaining kexts (Lilu, the VirtualSMC family, AppleALC, SimpleHDA, AMFIPass, RealtekRTL8111, NVMeFix, VoodooI2C, VoodooPS2Controller, YogaSMC, ECEnabler, BrightnessKeys, ForgedInvariant, SMCProcessorAMD, RestrictEvents, CtlnaAHCIPort, etc.) can follow upstream releases; after updating, verify `BundlePath` and version comments in `config.plist`. Versions in this repository are as of 2026-12-23 (see table above).
+The remaining kexts (Lilu, the VirtualSMC family, AppleALC, SimpleHDA, AMFIPass, RealtekRTL8111, NVMeFix, VoodooI2C, VoodooPS2Controller, YogaSMC, ECEnabler, BrightnessKeys, ForgedInvariant, SMCProcessorAMD, RestrictEvents, etc.) can follow upstream releases; after updating, verify `BundlePath` and version comments in `config.plist`. Versions in this repository are as of 2026-12-23 (see table above).
 
 ## PC611Probe (MSI-X fix for the factory PC611)
 

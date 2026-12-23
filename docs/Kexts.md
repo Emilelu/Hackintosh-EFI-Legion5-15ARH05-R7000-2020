@@ -57,7 +57,7 @@
 
 ## 可更新 Kext
 
-其余 kext（Lilu、VirtualSMC 家族、AppleALC、SimpleHDA、AMFIPass、RealtekRTL8111、NVMeFix、VoodooI2C、VoodooPS2Controller、YogaSMC、ECEnabler、BrightnessKeys、ForgedInvariant、SMCProcessorAMD、RestrictEvents、CtlnaAHCIPort 等）可跟随上游 release 更新；更新后请检查 `config.plist` 中的 `BundlePath` 与版本注释是否一致。当前仓库内置版本见上表（2026-12-23 核对）。
+其余 kext（Lilu、VirtualSMC 家族、AppleALC、SimpleHDA、AMFIPass、RealtekRTL8111、NVMeFix、VoodooI2C、VoodooPS2Controller、YogaSMC、ECEnabler、BrightnessKeys、ForgedInvariant、SMCProcessorAMD、RestrictEvents 等）可跟随上游 release 更新；更新后请检查 `config.plist` 中的 `BundlePath` 与版本注释是否一致。当前仓库内置版本见上表（2026-12-23 核对）。
 
 ## PC611Probe（出厂 PC611 的 MSI-X 修复）
 
