@@ -20,6 +20,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 | [docs/Kexts.en.md](./docs/Kexts.en.md) | Kext overview, maintenance notes (⚠️ includes a must-not-update list), NVMeFix notes |
 | [docs/Optional.en.md](./docs/Optional.en.md) | Optional enhancements (HiDPI, built-in microphone, essential scripts, etc.) |
 | [docs/Sleep.en.md](./docs/Sleep.en.md) | Sleep & wake: survey, candidates and the verified final solution |
+| [docs/Bluetooth.en.md](./docs/Bluetooth.en.md) | Dual-boot Bluetooth: importing Windows pairing keys into macOS (how it works, formats, caveats) |
 
 > All docs exist in both languages; every page carries a language switcher. Links for issue fixes and tools are inlined at the matching doc entries.
 
@@ -42,6 +43,7 @@ It must stay enabled in daily use — the iGPU driver depends on it.
 
 ## BIOS setup
 
+- **Pure UEFI boot, CSM disabled (i.e. not Legacy Support)**
 - **Enable** Switchable Graphics (dual-GPU switching)
 - UMA Frame Buffer Size ≥ **1G**
 - **Disable** Secure Boot; AMD SVM and TPM may be turned off as well (no impact either way)
