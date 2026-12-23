@@ -1,6 +1,6 @@
 # 内屏 HiDPI（隐藏模式路线）
 
-内屏 LQ156T1JW05 2560x1440 eDP，macOS 26.7.4 + 驱动 `feat/r7000-vram-mode6`。
+内屏 LQ156T1JW05 2560x1440 eDP，macOS 26.7.4（`main` 分支）+ 驱动 `feat/r7000-vram-mode6`。
 
 ## 原理
 
@@ -11,13 +11,14 @@ macOS 的 HiDPI 模式在 WindowServer 私有模式表里（`CGSGetNumberOfDispl
 
 ## 需要的条件
 
-1. `/Library/Displays/Contents/Resources/Overrides/DisplayVendorID-4d10/DisplayProductID-1574`
-   用本目录的 12 字节 desktop-size `scale-resolutions` 版本（md5 425f9fe2…，条目 1280x720、
-   1152x648、1024x576、840x472、800x450、640x360）。
+1. 把本目录的 `DisplayProductID-1574.plist` 复制为：
+   `/Library/Displays/Contents/Resources/Overrides/DisplayVendorID-4d10/DisplayProductID-1574`
+   （目标文件名**不带** `.plist` 扩展名）。这是 12 字节 desktop-size `scale-resolutions` 版本
+   （md5 `425f9fe25607427b668a5b934456736c`，条目 1280x720、1152x648、1024x576、840x472、800x450、640x360）。
 2. boot-arg `nvfbhidpi=1`（OpenCore config，EFI 里已带）。
 3. 切换工具：FineDisplay CLI（`ofbakirci/finedisplay` releases 的
    `finedisplay-cli-1.2.0.zip`，放到 `~/bin/finedisplay`）。
-4. （可选）登录自动应用 `com.local.finedisplay-apply.plist`（本目录）。注意：macOS 自己会在 WindowServer 的 ByHost 偏好里记住上次选的模式（含隐藏 HiDPI），一般不需要它；开了它会用 FineDisplay 保存项覆盖系统设置的选择，二者要一致，否则重启会被改回去。
+4. （可选）登录自动应用 `com.local.finedisplay-apply.plist`（本目录）。注意：macOS 自己会在 WindowServer 的 ByHost 偏好里记住上次选的模式（含隐藏 HiDPI），一般不需要它；开了它会用 FineDisplay 保存项覆盖系统设置的选择，二者要一致，否则重启会被改回去。该 plist 里的 `/Users/emilelu/bin/finedisplay` 路径请按实际用户名/路径修改。
 
 ## 可用的 HiDPI 模式（165Hz，165 时 2x backing）
 

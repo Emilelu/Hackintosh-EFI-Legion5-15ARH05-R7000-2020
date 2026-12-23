@@ -1,5 +1,6 @@
 **/.contentFlavour
 **/.contentVisibility
 
-**/oldConfig.plist__pycache__/
+**/oldConfig.plist
+__pycache__/
 *.pyc

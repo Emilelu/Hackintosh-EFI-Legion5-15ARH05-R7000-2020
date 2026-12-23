@@ -2,10 +2,13 @@
 
 > Language: English (this page) | [中文](./README.md)
 
-OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold internationally as the Lenovo Legion 5 15ARH05, AMD Ryzen 7 4800H) — OpenCore 1.0.9 dev, deeply tuned from SimpleKaruzi's EFI, aiming to work out of the box.
+OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold internationally as the Lenovo Legion 5 15ARH05, AMD Ryzen 7 4800H) — **main branch, NVIDIA GTX 1650 discrete-only (dGPU-only)**, both displays driven by the GTX 1650. OpenCore 1.0.9 dev.
 
-- **Supported range**: tested Catalina (10.15) – Tahoe (26); Mojave (10.14) is theoretically supported, untested.
-- Installation screenshots per macOS version: [Screenshots](./Screenshots).
+- **Supported range**: **macOS 15 Sequoia and macOS 26 Tahoe only** (these two major versions only; no 10.15–14, no iGPU / NootedRed).
+- **AirDrop works**: Wi-Fi uses ForbiddenItlwm (AWDL) + BTLEAdvFixup, with the current AWDL coexistence boot-args.
+- **Known remaining issue**: intermittent kernel panic, **suspected to be related to PCIe device interrupts, not confirmed yet**, still under long-term investigation — see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md).
+- The old iGPU (NootedRed) setup lives on the [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/legacy-igpu) branch, supporting macOS 10.15–26, **archived and no longer maintained**.
+- Installation screenshots: [Screenshots](./Screenshots) (Sequoia / Tahoe).
 
 > ⚠️ **Generate your own SMBIOS with OCAT before first use.** The shipped config has its identity blanked (`SystemSerialNumber` / `MLB` / `SystemUUID` empty, `ROM` zero-length). Booting it as-is makes Setup Assistant crash, then the machine powers off or reboots. Use [OCAT (OCAuxiliaryTools)](https://github.com/ic005k/OCAuxiliaryTools) to generate a fresh set for `MacBookPro16,2` into `PlatformInfo → Generic`, or fill in a valid serial plus a 6-byte ROM (the wired NIC MAC). Keep the identity local and never commit it back.
 
@@ -13,105 +16,90 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 
 | Doc | Content |
 |:---|:---|
-| [docs/Compatibility.en.md](./docs/Compatibility.en.md) | macOS version differences at a glance, Wi-Fi driver matrix, Tahoe audio |
-| [docs/KnownIssues.en.md](./docs/KnownIssues.en.md) | Known issues & fixes (Kernel Panic, Bluetooth, stuttering, etc.) |
-| [docs/Kexts.en.md](./docs/Kexts.en.md) | Kext overview, maintenance notes (⚠️ includes a must-not-update list), NVMeFix notes |
-| [docs/Optional.en.md](./docs/Optional.en.md) | Optional enhancements (HiDPI, built-in microphone, essential scripts, etc.) |
-| [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md) | NVIDIA GTX 1650 discrete-only branch: 4K 152Hz 12-bit, internal HiDPI ([docs/hidpi](./docs/hidpi/README.md)), brightness, boot-args |
+| [docs/Compatibility.en.md](./docs/Compatibility.en.md) | macOS 15 / 26 differences, ForbiddenItlwm (AirDrop) matrix, Tahoe audio |
+| [docs/KnownIssues.en.md](./docs/KnownIssues.en.md) | Known issues & fixes (intermittent panic under investigation, Bluetooth, stutter, etc.) |
+| [docs/Kexts.en.md](./docs/Kexts.en.md) | Kext overview, versions, maintenance notes (must-not-update list), PC611Probe notes |
+| [docs/Optional.en.md](./docs/Optional.en.md) | Optional enhancements (HiDPI, boot menu, built-in microphone, scripts, etc.) |
+| [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md) | NVIDIA driver, external 4K 152Hz 12-bit, internal HiDPI, brightness, known limits (Chinese) |
+| [docs/hidpi/README.md](./docs/hidpi/README.md) | Internal hidden HiDPI modes (override plist + FineDisplay, Chinese) |
+| [docs/Sleep.en.md](./docs/Sleep.en.md) | Sleep & wake: verified final solution and survey |
 
-> All docs exist in both languages; every page carries a language switcher. Links for issue fixes and tools are inlined at the matching doc entries.
+> Core docs exist in both languages: [README.md](./README.md) and `docs/*.en.md`, with a language switcher on each page; the NVIDIA and HiDPI docs are currently Chinese only.
 
-## Choosing a config
+## Branches and rollback
 
-The repository ships only two configs (Big Sur has been folded into the default one). **Rename the chosen file to `config.plist` before use**:
+| Branch | Setup | Supported macOS | Status |
+|:---|:---|:---|:---|
+| `main` (this branch) | NVIDIA GTX 1650 discrete-only (dGPU-only) | macOS 15 / 26 | Maintained |
+| `legacy-igpu` | iGPU + NootedRed (hybrid mode) | macOS 10.15–26 | Archived, unmaintained |
 
-| Config | Applies to | Key differences |
-|:---|:---|:---|
-| `config_Mojave2Catalina.plist` | Mojave (10.14) – Catalina (10.15) | Enables `SSDT-Disable_XHC0.aml` to disable the second XHCI controller; `XhciPortLimit` on, no USB injection kext; SecureBootModel = `Default`; boot-args omit `itlwm_he=1` and `ipc_control_port_options=0` |
-| `config.plist` (default) | Big Sur (11.x) – Tahoe (26.x) | Pre-generated `USBMap.kext` injection for all versions; `XhciPortLimit` on; SecureBootModel = `Disabled` |
+The two pre-reorganisation branch heads are kept as tags: `backup/2026-12-23-main` and `backup/2026-12-23-experimental-nvidia-gtx1650`, so you can roll back at any time.
 
-> This branch's `config.plist` is the discrete-only NVIDIA experiment and is not interchangeable with the main branch — see the next section.
->
-> Factory drive slot (GPP1): on macOS 11–15 the slot is handled by the default-enabled `PC711ProbeForce.kext`; macOS 26 supports PC711 natively; on 10.14–10.15 the drive is unusable (but does not panic). `SSDT-Disable_NVMe_GPP1.aml` is disabled by default in both configs — enable it manually only if you truly need the slot blocked.
+## Driver requirements (NVIDIA)
 
-### About NootedRed (main branch only)
+This EFI only provides the OpenCore side (boot-args, SIP, `IONDRVSupport` block, `NMTrust`, etc.); the NVIDIA driver itself is installed separately:
 
-The main branch depends on `NootedRed.kext`: for a fresh install set its `Enabled` to `false` under `Kernel → Add`, then flip it back to `true` and reboot once the desktop comes up.
-
-**This experimental branch does not load NootedRed** — the internal panel is driven by the GTX 1650, so none of that applies.
-
-## Experimental branch: NVIDIA GTX 1650, discrete-only
-
-This branch is the dGPU-only setup for [Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) `feat/r7000-vram-mode6` (discrete-only, both displays on the GTX 1650). It is mutually exclusive with the main branch (iGPU + NootedRed).
-
-### Differences from the main branch
-
-| Item | Main branch | This branch |
-|:---|:---|:---|
-| BIOS | Hybrid (Switchable Graphics on) | **Discrete-only**, internal panel driven by the GTX 1650 |
-| iGPU driver | NootedRed enabled | Not loaded |
-| dGPU | Blocked by `SSDT-Disable_GPU_GPP0.aml` | Unblocked, driven by nullmoth's driver |
-| `Kernel → Block` | `AppleEthernetRL` only | adds `com.apple.iokit.IONDRVSupport` (keeps the firmware framebuffer off display index 0) |
-| `Booter → Quirks` | OpenCore defaults | `AllowRelocationBlock` / `FixupAppleEfiImages` / `DisableVariableWrite` on, `SetupVirtualMap` off — required to bring the NVIDIA driver up |
-| APFS | OpenCore `EnableJumpstart` | `EnableJumpstart=false` plus `apfs_aligned.efi` |
-| Audio | AppleALC + SimpleHDA | adds `NMHDA.kext` (HDMI audio) |
-| SIP | `0x803` | `0x430a0000` (driver requirement) |
-| boot-args | see below | adds `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth nvrmsettle=10000 nvrmacpibl=1 nvmaxbpc=12 -itllog` (see the current `config.plist`) |
-| ACPI / Tools | — | ACPI element-count patch (NBCI backlight `_DSM`); `NullMothSafe.efi` (remove the NVIDIA driver / boot once without it), `OpenShell.efi` (`startup.nsh` runs acpiview dumps) |
-
-### Test status (2026-12-21, macOS 26.7.4, driver 3.4.1 + `feat/r7000-vram-mode6`)
-
-| Scenario | Result |
-|:---|:---|
-| Internal 2560x1440@165 | **Works**; brightness adjustable and persisted (`nvrmacpibl=1` + ACPI patch) |
-| Internal HiDPI | **Works**: macOS keeps HiDPI modes in WindowServer's private mode table — generated by the 12-byte desktop-size override + `nvfbhidpi=1`, switched with the FineDisplay CLI — see [docs/hidpi](./docs/hidpi/README.md) |
-| External HKC G28XR 3840x2160@152 | **Works, 12-bit RGB** (HBR2 + DSC 199 bpp, `nvmaxbpc=12`) |
-| Hot-plug (monitor input switched away and back) | Works |
-| External Safari testufo | 152 fps (turn Safari's "Prefer Page Rendering Updates near 60fps" Feature Flag off) |
-
-Driver patches, measurements and what failed: [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md) (upstream PR
-<https://github.com/nullmoth/nvidia-macos-driver/pull/804>). Known limits: after boot both panels sometimes fall back to
-60 Hz and need 165/152 selected again; HiDPI is 2x backing then scaled (1152x648 ~152 fps, 1920x1080 ~146, 2560x1440 ~135);
-**do not add `nvfbhotplugpoll`** (mode re-set every 2 s -> black internal panel).
-
-### Caveats
-
-- The two configs are not interchangeable: dropping this branch's `config.plist` into the main branch (or the other way round) gives no display or no boot.
-- Switch BIOS back to Switchable Graphics before returning to the main branch.
+- Driver repo: [Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) branch `feat/r7000-vram-mode6` (based on [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver), upstream PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804)); changes and measurements: [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md).
+- The driver kexts are installed to `/Library/Extensions` (by the 1401 app or the driver repo's `install.sh`) — **do not** inject them from `EFI/OC/Kexts`; `NMTrust.kext` keeps code signing on under Tahoe and only lets the driver files through.
+- The boot-picker entries `1401: Remove NVIDIA driver` and `1401: Start once without NVIDIA driver` (`NullMothSafe.efi`) remove the driver or boot once without it; `OpenShell.efi` + `startup.nsh` dump ACPIVIEW tables.
+- `nvrmfb_vram_sysmem=6` is set by the macOS-side LaunchDaemon `com.emilelu.nvaccel-wait.plist` (not part of this EFI repository).
 
 ## BIOS setup
 
-- **Enable** Switchable Graphics (dual-GPU switching)
-- UMA Frame Buffer Size ≥ **1G**
-- **Disable** Secure Boot; AMD SVM and TPM may be turned off as well (no impact either way)
+- **Disable Switchable Graphics / set Discrete Graphics only (dGPU-only)**
+- **Enable Above 4G Decoding**, **disable CSM**
+- **Disable Secure Boot**; AMD SVM and TPM may be left off (no impact)
+- UMA Frame Buffer Size may stay ≥ 1G (this branch does not use the iGPU)
 
-## NVMe compatibility
+## Configuration
 
-The factory SK hynix PC611 is not in macOS's native support list (macOS 11–15 hits an Identify-timeout panic). The default config ships with `PC711ProbeForce.kext` enabled: it **forces NVMe drives that macOS does not natively support to work**, replacing the old "block the factory drive slot" approach.
+Only one `config.plist` is shipped (for macOS 15 / 26; the old `config_Mojave2Catalina.plist` lives on `legacy-igpu`):
 
-- The factory PC611 is force-driven by PC711ProbeForce on macOS 11–15 no matter which slot it sits in; macOS 26 supports PC711 natively and needs no kext.
-- 10.14–10.15 fall below PC711Probe's minimum kernel (it does not load): the factory drive is unusable there, but does not panic.
-- `SSDT-Disable_NVMe_GPP1.aml` (blocks the GPP1 slot) is disabled by default in both configs — enable it manually only if Force does not suit your drive.
-- Swapping in WD, Samsung or other compatible drives requires no action either.
+- SMBIOS identity is blanked; generate your own with OCAT first.
+- `csr-active-config = 0x77` (Data `77000000`): the currently tested value; it lowers SIP protection, be aware.
+- `Kernel → Block` enables `com.apple.iokit.IONDRVSupport` (Exclude) so the firmware framebuffer does not take display index 0.
+- `Misc → Security → ScanPolicy = 0` (all filesystems, Windows/Linux entries appear too); `Timeout = 5`, `ShowPicker = true`, `AllowSetDefault = true` (`Ctrl+Enter` in the picker sets the default).
+- Boot UI: OpenCanopy (`PickerMode = External`) + `HfsPlus` / `OpenRuntime` / `btrfs_x64` / `OpenLinuxBoot` / `ResetNvramEntry` / `ToggleSipEntry`.
 
 ## boot-args
 
+The full boot-args in the current `config.plist` (the config is authoritative):
+
 ```
--v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1
+-v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1 -ibtcompatbeta revpatch=sbvmm,cpuname nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 nvrmsettle=10000 -btleadv -btleadvnodupfilter -itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3 -btleadvlocalkeys -btleadvirklist nvrmacpibl=1 nvmaxbpc=12 -itllog nvfbhidpi=1 -itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0
 ```
 
 | Argument | Purpose |
 |:---|:---|
-| `-v debug=0x100 keepsyms=1` | Verbose boot log and kernel debug symbols for troubleshooting |
-| `ipc_control_port_options=0` | Improves Electron app compatibility |
-| `-lilubetaall` | Allows Lilu and its plugins to load on every macOS version |
-| `-amfipassbeta` | Allows AMFIPass to load (used with OCLP-MOD) |
+| `-v debug=0x100 keepsyms=1` | Verbose log and kernel symbols for panic debugging |
+| `ipc_control_port_options=0` | Improves Electron compatibility (also required by the NVIDIA driver) |
+| `-lilubetaall` | Allows Lilu and plugins to load on every macOS version |
+| `-amfipassbeta` | Allows AMFIPass to load |
 | `-vi2c-force-polling` | Forces polling for the I2C trackpad |
-| `alcid=101` | Audio layout-id injection |
-| `-btlfxa2dpcheck` | Fixes Intel Bluetooth + AirPods no sound (Monterey+) |
-| `itlwm_he=1` | Enables Wi-Fi 6 (HE) mode for the Intel AX200 |
+| `alcid=101` | Audio layout-id |
+| `-btlfxa2dpcheck` | Fixes Intel Bluetooth + AirPods no sound |
+| `itlwm_he=1` | Enables Wi-Fi 6 (HE) mode on the Intel AX200 |
+| `-ibtcompatbeta` | IntelBluetoothFirmware (emulatorchen fork) compatibility flag |
+| `revpatch=sbvmm,cpuname` | RestrictEvents: CPU name and related fixes |
+| `nvfb=1 nvaccel=1 nvfbheads=4` | NVIDIA framebuffer / accelerator / 4 display heads |
+| `-nvkmsnosmooth` | NVIDIA driver behaviour parameter (see driver repo) |
+| `amfi_get_out_of_my_way=0x1 amfi=0x80` | Relaxes AMFI so WindowServer can load NVMTLDriver.bundle |
+| `nvrmsettle=10000` | NVIDIA driver start-up settle parameter |
+| `nvrmacpibl=1` | Enables the ACPI NBCI backlight patch; internal brightness works and persists |
+| `nvmaxbpc=12` | Allows 12 bpc for external 4K 152Hz 12-bit |
+| `nvfbhidpi=1` | Generates the hidden internal HiDPI modes |
+| `-btleadv -btleadvnodupfilter -btleadvlocalkeys -btleadvirklist` | ForbiddenItlwm / BTLEAdvFixup: AirDrop, BLE advertising and Instant Hotspot fixes |
+| `-itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3` | ForbiddenItlwm: AWDL scheduling / WPA3 parameters |
+| `-itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0` | Wi-Fi / AWDL coexistence tuning: keeps AirDrop usable while normal Wi-Fi stays on channel 149 |
+| `-itllog` | itlwm debug logging (can stay for troubleshooting) |
 
-The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_options=0` (useless on older versions, hence omitted); everything else is identical.
+> Do not add `nvfbhotplugpoll` (it re-sets the mode every 2 s and blacks out the internal panel). Before updating macOS, follow the ForbiddenItlwm upstream advice: boot once without `-btleadv` and its other flags, or an incremental update may fail.
+
+## AirDrop and Wi-Fi
+
+- The Intel AX200 is driven by ForbiddenItlwm 0.8.0 (one build each for Sequoia and Tahoe). It adds AWDL on top of AirportItlwm, so **AirDrop works** while normal Wi-Fi stays connected.
+- The companion `BTLEAdvFixup` 0.9.14 (Sequoia / Tahoe) handles BLE advertising / IRK for AirDrop discovery and Instant Hotspot.
+- Coexistence tuning comes from the 12-22 sync commit: AirDrop stays enabled while normal Wi-Fi stays on channel 149 (single stream ≈240 Mbps, 8 streams ≈344 Mbps, ping ≈2 ms); `itlwm_he=1` is kept (11ax ≈720 Mbps).
 
 ## Hardware
 
@@ -120,29 +108,46 @@ The two configs' boot-args differ only by `itlwm_he=1` and `ipc_control_port_opt
 | Mainboard | LENOVO LNVNB161216 | AMD-platform laptop (international model: Lenovo Legion 5 15ARH05) |
 | BIOS | EUCN41WW (2023-09-20) | UEFI, Secure Boot disabled in BIOS setup |
 | CPU | AMD Ryzen 7 4800H (Renoir) | 8 cores / 16 threads |
-| Discrete GPU | NVIDIA GeForce GTX 1650 | On this branch it is driven by [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver); the main branch blocks it with `SSDT-Disable_GPU_GPP0.aml` |
-| iGPU | AMD Radeon(TM) Graphics (Renoir) | Unlocked via UMAF with VRAM set to 4G (NootedRed needs at least 512M, ≥1G recommended) |
-| Internal display | LQ156T1JW05 | 2560x1440 @ 165Hz (swapped by the author); the main branch wires it to the iGPU and injects EDID, **this branch is discrete-only and the panel belongs to the GTX 1650** |
+| Discrete GPU | NVIDIA GeForce GTX 1650 | The only display GPU on this branch, driven by [Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) `feat/r7000-vram-mode6` |
+| iGPU | AMD Radeon(TM) Graphics (Renoir) | Unused in discrete-only mode; NootedRed is not loaded on this branch |
+| Internal display | LQ156T1JW05 | 2560x1440 @ 165Hz (swapped by the author); wired directly to the GTX 1650 |
 | Ethernet | Realtek RTL8168/8111 | Device ID `10EC-8168` |
-| Wi-Fi | Intel Wi-Fi 6 AX200 | Device ID `8086-2723` |
-| Bluetooth | Intel Wireless Bluetooth | Device ID `8087-0029`; both the AirPods no-sound and HID connection issues are fixed (see [KnownIssues.en.md](./docs/KnownIssues.en.md#2-intel-bluetooth-airpods-no-sound-fixed)) |
+| Wi-Fi | Intel Wi-Fi 6 AX200 | Device ID `8086-2723`, ForbiddenItlwm + BTLEAdvFixup |
+| Bluetooth | Intel Wireless Bluetooth | Device ID `8087-0029`; AirPods no-sound and HID issues fixed (see KnownIssues) |
 | Audio | Realtek ALC257 | Device ID `10EC-0257`, layout-id = 101 |
-| NVMe SSD (factory) | SK hynix HFS512GD9TNI-L2A0B (PC611) | Not natively supported by macOS; force-driven by `PC711ProbeForce.kext` by default (see below) |
+| NVMe SSD (factory) | SK hynix HFS512GD9TNI-L2A0B (PC611) | MSI-X compatibility handled by `PC611Probe.kext` 1.2.9 |
 | NVMe SSD (added) | WD Blue SN570 500GB | System disk |
-| Trackpad | SYNA2BA6 | I2C HID, driven by VoodooI2C in polling mode |
-| Keyboard | PS/2 (FUJ7401) | Driven by VoodooPS2Controller |
+| Trackpad | SYNA2BA6 | I2C HID, VoodooI2C polling mode |
+| Keyboard | PS/2 (FUJ7401) | VoodooPS2Controller |
 
-## New driver solutions & experimental branch sources
+## Test status (macOS 26.7.4, driver 3.4.1 + `feat/r7000-vram-mode6`)
+
+| Scenario | Result |
+|:---|:---|
+| Internal 2560x1440@165 | Works; brightness adjustable and persisted (`nvrmacpibl=1` + NBCI ACPI patch) |
+| Internal HiDPI | Works: hidden WindowServer modes via the 12-byte desktop-size override + `nvfbhidpi=1`, switched with the FineDisplay CLI — see [docs/hidpi](./docs/hidpi/README.md) |
+| External HKC G28XR 3840x2160@152 | Works, 12-bit RGB (HBR2 + DSC 199 bpp, `nvmaxbpc=12`) |
+| Hot-plug | Works |
+| AirDrop | Works (ForbiddenItlwm AWDL + BTLEAdvFixup) |
+| Sleep / wake | Verified S3 wake solution installed (SSDT-USBW + USBWakeFixup + acpi-wake-type), see [docs/Sleep.en.md](./docs/Sleep.en.md) |
+| Known issue | Intermittent kernel panic, suspected PCIe device interrupt related, unconfirmed, under investigation |
+
+Known limits: after boot both panels sometimes fall back to 60 Hz and need 165/152 selected again; HiDPI is 2x backing then scaled (1152x648 ~152 fps, 1920x1080 ~146, 2560x1440 ~135); for Safari testufo on the external display turn off the "Prefer Page Rendering Updates near 60fps" feature flag; **do not add `nvfbhotplugpoll`**.
+
+## Sources and credits
 
 | Item | Source |
 |:---|:---|
-| AirportItlwm Sequoia / Tahoe 2.4.0 builds (the official itlwm releases stop at Sonoma) | <https://github.com/laobamac/itlwm/releases> |
-| SimpleHDA: restores AppleHDA removed in Tahoe (laobamac) | <https://github.com/laobamac/SimpleHDA> |
-| New pre-generated USB mapping idea (win10Q, Bilibili video) | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
-| IntelBluetoothFirmware third-party fork (fixes HID connections; do not use the official build) | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
-| nullmoth/nvidia-macos-driver: NVIDIA community-driver experiment (Turing and newer; the main branch keeps the iGPU setup) | <https://github.com/nullmoth/nvidia-macos-driver> |
-| ↳ driver branch `feat/r7000-vram-mode6` and upstream PR #804 (DSC/HBR2, RM vblank fallback, docs) | <https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6> · <https://github.com/nullmoth/nvidia-macos-driver/pull/804> |
-| ↳ experimental branch experimental-nvidia-gtx1650 (NVIDIA config) | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650> |
+| NVIDIA driver (Turing+, Metal) | [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver) · this machine's branch [Emilelu/nvidia-macos-driver `feat/r7000-vram-mode6`](https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6) · upstream PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804) |
+| ForbiddenItlwm (AirDrop / AWDL for Intel Wi-Fi) | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) |
+| BTLEAdvFixup | shipped with ForbiddenItlwm (`com.retropineaple.BTLEAdvFixup` 0.9.14) |
+| PC611Probe (SK hynix PC611 NVMe MSI-X fix) | [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) |
+| USBWakeFixup | [osy/USBWakeFixup](https://github.com/osy/USBWakeFixup) |
+| SimpleHDA (restores AppleHDA on Tahoe) | [laobamac/SimpleHDA](https://github.com/laobamac/SimpleHDA) |
+| IntelBluetoothFirmware third-party fork (HID fix) | [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) |
+| BlueToolFixup fix build (AirPods A2DP) | [hexxyan/BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) |
+| Pre-generated USB mapping idea (win10Q) | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
+| AMDXHCIPreflight / NMTrust | custom for this machine (`com.emilelu.*`) / NullMoth driver ecosystem |
 
 ## Afterword
 
@@ -165,4 +170,4 @@ May this EFI help those who are still holding the line.
 
 ---
 
-*This EFI covers all known issue fixes so far. With so many macOS version differences, make sure to pick the matching config file. For new problems, Issues & Pull Requests are welcome.*
+*This EFI covers all known issue fixes so far; one intermittent kernel panic is still under investigation (see [docs/KnownIssues.en.md](./docs/KnownIssues.en.md)). For new problems, Issues & Pull Requests are welcome.*

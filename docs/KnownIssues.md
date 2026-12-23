@@ -4,36 +4,43 @@
 
 > Language: [English](./KnownIssues.en.md) | 中文（本页）
 
-### 1. macOS Tahoe 26.4+ 启动 Kernel Panic（已修复）
+## 未解决
+
+### 1. 偶发 Kernel Panic（排查中；疑似 PCIe 设备中断相关，未确认）
+
+- **现象**：日常使用中偶发 kernel panic，目前没有稳定复现步骤。
+- **当前怀疑**：与 PCIe 设备中断相关，但**尚未确认**，仍在长期排查中。相关线索：`PC611Probe` 1.2.9 在 Tahoe 上把 MSI-X 配置推迟到 `IONVMeController::CreateDeviceInterrupt` 路径，以避开共享 `IOPCIMessagedInterruptController` 与其他 PCI 设备解析中断时的竞争；这是排查方向之一，是否与 panic 直接相关仍需验证。
+- **排查辅助**：config 已保留 `-v debug=0x100 keepsyms=1`；遇到 panic 请保留 `/Library/Logs/DiagnosticReports/` 下的 panic 报告（或重启后的 panic 日志）；可用 `nvram -p | grep PC611Probe` 查看 PC611Probe 诊断状态。
+- **无法开机时**：引导菜单中的 `1401: Start once without NVIDIA driver`（单次不加载 NVIDIA 驱动启动）或 `1401: Remove NVIDIA driver`（移除驱动）可帮助恢复系统；详见 [README](../README.md) 的「驱动要求」。
+
+> 如果你遇到 panic，欢迎带上 panic 报告与触发场景提交 Issue；目前不宣称任何“已修复”结论。
+
+## 已修复 / 历史问题
+
+### 2. macOS Tahoe 26.4+ 启动 Kernel Panic（已修复）
 
 正常关机或重启后首次引导大概率触发 Kernel Panic，需强制重启一次。根因：Darwin 25.4.0 中内核线程 TSC 检查指令的偏移量由 0x488 移至 0x490，旧版 AMD 内核补丁的匹配掩码无法命中，补丁未生效。更新 AMD 内核补丁后彻底解决。
 > 详情：[AMD_Vanilla PR #215](https://github.com/AMD-OSX/AMD_Vanilla/pull/215)
 
-### 2. Intel 蓝牙连接 AirPods 无声（已修复）
+### 3. Intel 蓝牙连接 AirPods 无声（已修复）
 
-macOS 的 `bluetoothd` 在建立 A2DP 通道时会读取蓝牙硬件时钟（HCI Read Clock），Intel 网卡无法支持或响应缓慢，超时后系统直接切断音频通道，表现为"已连接但无声音"。本 EFI 已集成修复版 `BlueToolFixup.kext` (v2.7.3) 并添加 `-btlfxa2dpcheck` 启动参数，理论支持 macOS 12 ～ 26 全版本。
+macOS 的 `bluetoothd` 在建立 A2DP 通道时会读取蓝牙硬件时钟（HCI Read Clock），Intel 网卡无法支持或响应缓慢，超时后系统直接切断音频通道，表现为“已连接但无声音”。本 EFI 已集成修复版 `BlueToolFixup.kext` (v2.7.3) 并添加 `-btlfxa2dpcheck` 启动参数。
 > 已在 Tahoe 26.4.1 + AX200 + AirPods Pro 2 上验证。详情：[远景论坛帖子](https://bbs.pcbeta.com/viewthread-2068319-1-1.html)、[BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP)
 >
 > ⚠️ 本 EFI 内置的 BlueToolFixup 为**修改版**，请勿替换为官方版本，详见 [Kexts.md](./Kexts.md#不能跟随官方更新的-kext)。
 
-### 3. 引导加载偶发卡住（未根治）
+### 4. Intel 蓝牙 HID 设备无法连接（已解决）
 
-全版本通病：系统加载过程中偶尔卡住。可先按键盘任意键恢复引导，无效则强制重启。普遍怀疑与 AMD 双 XHCI 控制器的不稳定有关；本 EFI 已改用预生成 USB 映射（`USBMap.kext`），仅在 10.14–10.15 config 中保留禁用第二 XHCI 控制器的策略，发生率已降至最低。
+蓝牙 HID 设备（鼠标、键盘等）配对后无法连接。随 Intel 蓝牙驱动整体换用 [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) 第三方 fork 的 2.5.2 解决，配合修复版 BlueToolFixup 2.7.3 与 `-btlfxa2dpcheck`。
+> 本分支的蓝牙 LE 广播 / IRK 由 `BTLEAdvFixup` 0.9.14 处理；`IntelBTPatcher.kext` 与 BTLEAdvFixup hook 同一函数，**已移除**（不得再启用）。
+>
+> ⚠️ IntelBluetoothFirmware 为**第三方 fork**，请勿替换为官方版本，详见 [Kexts.md](./Kexts.md#不能跟随官方更新的-kext)。
 
-### 4. Chromium / Electron 应用卡死（NootedRed 已知限制）
+### 5. 引导加载偶发卡住（旧方案历史问题）
 
-NootedRed 官方不支持 Chromium 系硬件加速，浏览器及 Electron 应用可能卡死或出现图形异常。根因是使用 OpenGL 双源混合（Dual Source Blend）的应用会触发 NootedRed 崩溃。绕过方法：
+旧核显方案全版本偶发：系统加载过程中偶尔卡住，可先按键盘任意键恢复引导，无效则强制重启。旧分支普遍怀疑与 AMD 双 XHCI 控制器的不稳定有关，已改用预生成 USB 映射（`USBMap.kext`）。本分支进一步启用 `AMDXHCIPreflight` 3.1.1（Renoir xHCI 预初始化）；如仍遇到，按上述方式恢复并保留日志。
 
-- 在 `chrome://flags` 中禁用 **GPU 光栅化（GPU rasterization）**，或以 `open -a 应用名称 --args --disable-gpu` 启动。
-- **GLFriend**：专用小工具（AppleScript 启动器），让受影响应用以纯 OpenGL 4.1 加速方式启动，从而规避双源混合崩溃；支持 macOS 10.15+，可自由选择应用，代价是每次都需经它启动（[工具介绍](https://imacos.top/2024/09/03/glfriend-v1-02/)）。
-- **Sonoma+ 壁纸 / 视频解码挂起、反复 gpuRestart**：CoreMedia 的 Metal 传输会话与 VideoToolbox 硬解冲突，可通过禁用该偏好绕过（[NootedRed #235](https://github.com/ChefKissInc/NootedRed/issues/235#issuecomment-4567109847)）：
-  ```bash
-  sudo defaults write /Library/Preferences/com.apple.coremedia allowMetalTransferSession -bool NO
-  sudo chmod 644 /Library/Preferences/com.apple.coremedia.plist
-  ```
-  在恢复模式下操作时，将路径替换为 `/Volumes/<系统卷名>/Library/...`，改完重启生效。
-
-### 5. macOS Tahoe 系统卡顿（Spotlight 索引）
+### 6. macOS Tahoe 系统卡顿（Spotlight 索引）
 
 Tahoe 上 Finder、右键菜单、打开应用卡顿的常见主因是 Spotlight 索引进程（`mds`）。缓解方法：
 
@@ -46,8 +53,12 @@ Tahoe 上 Finder、右键菜单、打开应用卡顿的常见主因是 Spotlight
 - 代价：失去系统级搜索，可改用 Raycast 等第三方工具。
 > 详情：[远景论坛帖子](https://bbs.pcbeta.com/viewthread-2073020-1-1.html)
 
-### 6. Intel 蓝牙 HID 设备无法连接（已解决）
+## NVIDIA 驱动已知限制
 
-蓝牙 HID 设备（鼠标、键盘等）配对后无法连接。随 Intel 蓝牙驱动整体换用 [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) 第三方 fork 的 2.5.2（`IntelBluetoothFirmware` / `IntelBTPatcher` / `IntelBluetoothInjector`）解决，配合修复版 BlueToolFixup 2.7.3 与 `-btlfxa2dpcheck`。
->
-> ⚠️ 蓝牙三件套为**第三方 fork**，请勿替换为官方版本，详见 [Kexts.md](./Kexts.md#不能跟随官方更新的-kext)。
+- **重启后刷新率**：两屏有时回到 60Hz（`0x10000`），需在「显示器」设置里重新选择 165 / 152。
+- **内屏 HiDPI**：是 2x backing 再缩放，性能低于原生 1x；实测 1152×648 ~152 fps、1920×1080 ~146 fps、2560×1440 ~135 fps。详见 [docs/hidpi](./hidpi/README.md)。
+- **Safari 外接屏高刷**：需关闭 Safari 的「Prefer Page Rendering Updates near 60fps」功能标志，testufo 才能到 152；另外 WebKit 的 GPU 进程沙盒可能阻止加载 `/Library/GPUBundles/NVMTLDriver.bundle`（Safari 的 WebGL / GPU 合成可能受限，属 WebKit 侧问题）。
+- **Chrome / Chromium**：2D canvas 走软件渲染（`chrome://gpu` 显示 Canvas: Software only），4K 全屏约 60fps；**Firefox** 使用 NVK / WebRender，可达 152fps，但刷新率跟随主显示器（Mozilla bug 1759232，per-monitor 设置暂无效）。
+- **不要添加 `nvfbhotplugpoll`**：会导致 WindowServer 每 2 秒重设模式，内屏黑屏。
+- **睡眠 / 唤醒**：已验证 S3 方案（`SSDT-USBW.aml` + `USBWakeFixup.kext` + `acpi-wake-type`），见 [Sleep.md](./Sleep.md)。插着 Redmi K60 时约 10 秒会被 USB 唤醒（拔掉后稳定）。
+- **驱动与 EFI 分离**：NVIDIA kext 装在 `/Library/Extensions`，升级驱动后需重建 AuxKC 并重启；`nvrmfb_vram_sysmem=6` 由 macOS 侧 LaunchDaemon `com.emilelu.nvaccel-wait.plist` 设置（不在本仓库内）。

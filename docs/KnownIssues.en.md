@@ -1,53 +1,64 @@
-# Known issues & fixes
+# Known issues and fixes
 
 > Back to the [main README](../README.en.md)
 
 > Language: English (this page) | [中文](./KnownIssues.md)
 
-### 1. macOS Tahoe 26.4+ boot Kernel Panic (fixed)
+## Open issue
 
-The first boot after a normal shutdown or restart very likely panics and needs one forced reboot. Root cause: in Darwin 25.4.0 the offset of the kernel-thread TSC check instruction moved from 0x488 to 0x490, so the old AMD kernel patch's match mask no longer hits and the patch never applies. Solved for good by updating the AMD kernel patch.
+### 1. Intermittent kernel panic (under investigation; suspected PCIe device interrupt related, unconfirmed)
+
+- **Symptom**: occasional kernel panics during normal use; no reliable reproduction steps yet.
+- **Current suspicion**: related to PCIe device interrupts, but **not confirmed**; long-term investigation is ongoing. Related lead: `PC611Probe` 1.2.9 defers MSI-X configuration on Tahoe to the `IONVMeController::CreateDeviceInterrupt` route, avoiding a possible race with the shared `IOPCIMessagedInterruptController` while other PCI devices are resolving interrupts. This is one line of investigation; whether it is directly related to the panic still needs verification.
+- **Diagnostics**: the config keeps `-v debug=0x100 keepsyms=1`; on a panic, keep the report under `/Library/Logs/DiagnosticReports/` (or the panic log after reboot); `nvram -p | grep PC611Probe` shows the PC611Probe state.
+- **If the machine cannot boot**: the picker entries `1401: Start once without NVIDIA driver` (boot once without the NVIDIA driver) or `1401: Remove NVIDIA driver` help recover; see "Driver requirements" in the [README](../README.en.md).
+
+> If you hit a panic, please attach the panic report and the scenario in an Issue. Nothing here is claimed as "fixed" yet.
+
+## Fixed / historical issues
+
+### 2. macOS Tahoe 26.4+ boot kernel panic (fixed)
+
+The first boot after a normal shutdown or restart very likely panics and needs one forced reboot. Root cause: in Darwin 25.4.0 the offset of the kernel-thread TSC check instruction moved from 0x488 to 0x490, so the old AMD kernel patch mask missed it and the patch did not apply. Updating the AMD kernel patch fixes it completely.
 > Details: [AMD_Vanilla PR #215](https://github.com/AMD-OSX/AMD_Vanilla/pull/215)
 
-### 2. Intel Bluetooth + AirPods no sound (fixed)
+### 3. Intel Bluetooth + AirPods no sound (fixed)
 
-macOS's `bluetoothd` reads the Bluetooth hardware clock (HCI Read Clock) when establishing the A2DP channel; Intel cards cannot support it or respond too slowly, and on timeout the system cuts the audio channel outright — "connected but no sound". This EFI ships a fixed `BlueToolFixup.kext` (v2.7.3) plus the `-btlfxa2dpcheck` boot argument; macOS 12 – 26 are supported in theory.
+When macOS `bluetoothd` sets up the A2DP channel it reads the Bluetooth hardware clock (HCI Read Clock); Intel cards cannot answer or answer slowly, and after a timeout macOS drops the audio channel — "connected but silent". This EFI bundles the fixed `BlueToolFixup.kext` (v2.7.3) and adds `-btlfxa2dpcheck`.
 > Verified on Tahoe 26.4.1 + AX200 + AirPods Pro 2. Details: [pcbeta thread](https://bbs.pcbeta.com/viewthread-2068319-1-1.html), [BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP)
 >
-> ⚠️ The bundled BlueToolFixup is a **modified build** — do not replace it with the official one; see [Kexts.en.md](./Kexts.en.md#kexts-that-must-not-follow-official-updates).
+> ⚠️ The bundled BlueToolFixup is a **modified build**; do not replace it with the official one — see [Kexts.en.md](./Kexts.en.md#kexts-that-must-not-follow-upstream-updates).
 
-### 3. Occasional hang during boot (not fully fixed)
+### 4. Intel Bluetooth HID devices cannot connect (fixed)
 
-Affects all versions: the boot process occasionally stalls. Press any key to resume the boot; if that fails, force-restart. Widely suspected to be caused by the instability of AMD's dual XHCI controllers; this EFI now uses a pre-generated USB map (`USBMap.kext`) and keeps the second-XHCI-disabling strategy only in the 10.14–10.15 config, which reduced the occurrence to a minimum.
+Bluetooth HID devices (mouse, keyboard, etc.) pair but fail to connect. Switching the Intel Bluetooth drivers to the 2.5.2 third-party fork of [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware), with the fixed BlueToolFixup 2.7.3 and `-btlfxa2dpcheck`, fixes it.
+> BLE advertising / IRK on this branch is handled by `BTLEAdvFixup` 0.9.14; `IntelBTPatcher.kext` hooks the same function as BTLEAdvFixup and has been **removed** (do not re-enable it).
+>
+> ⚠️ IntelBluetoothFirmware is a **third-party fork**; do not replace it with the official build — see [Kexts.en.md](./Kexts.en.md#kexts-that-must-not-follow-upstream-updates).
 
-### 4. Chromium / Electron apps freezing (NootedRed limitation)
+### 5. Occasional boot hang (historical issue of the old setup)
 
-NootedRed officially does not support Chromium hardware acceleration; browsers and Electron apps may freeze or show graphical glitches. Root cause: apps using OpenGL dual-source blending crash NootedRed. Workarounds:
+An occasional hang during boot on the old iGPU setup: press any key to resume, or force a reboot. The old branch suspected the AMD dual XHCI controller; it used a pre-generated USB map (`USBMap.kext`). This branch additionally uses `AMDXHCIPreflight` 3.1.1 (Renoir xHCI pre-initialisation). If it still happens, recover as above and keep the logs.
 
-- Disable **GPU rasterization** in `chrome://flags`, or launch with `open -a <app> --args --disable-gpu`.
-- **GLFriend**: a small dedicated launcher (AppleScript) that starts affected apps with pure OpenGL 4.1 acceleration, avoiding the dual-source-blend crash; works on macOS 10.15+, any app selectable, at the cost of always launching through it ([tool intro](https://imacos.top/2024/09/03/glfriend-v1-02/)).
-- **Sonoma+ wallpaper / video-decode hangs, repeated gpuRestart**: CoreMedia's Metal transfer session conflicts with VideoToolbox hardware decoding; disable that preference to work around it ([NootedRed #235](https://github.com/ChefKissInc/NootedRed/issues/235#issuecomment-4567109847)):
-  ```bash
-  sudo defaults write /Library/Preferences/com.apple.coremedia allowMetalTransferSession -bool NO
-  sudo chmod 644 /Library/Preferences/com.apple.coremedia.plist
-  ```
-  When doing this from Recovery, replace the path with `/Volumes/<system volume>/Library/...`, then reboot.
+### 6. macOS Tahoe stutter (Spotlight indexing)
 
-### 5. macOS Tahoe system stutter (Spotlight indexing)
+A common cause of Finder / context-menu / app-launch stutter on Tahoe is the Spotlight indexer (`mds`). Mitigations:
 
-On Tahoe, Finder, right-click menus and app launches stuttering is often caused by the Spotlight indexer (`mds`). Mitigations:
-
-- Temporary: `sudo mdutil -a -i off`, and add `/Applications` to the Spotlight Privacy exclusion list.
-- Permanent (needs SIP disabled from Recovery):
+- Temporary: `sudo mdutil -a -i off`, and add `/Applications` to the Privacy exclusions in Spotlight settings.
+- Permanent (disable SIP in Recovery first):
   ```bash
   sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.metadata.mds.plist
   sudo rm -rf /.Spotlight-V100
   ```
-- Cost: you lose system-wide search; third-party tools like Raycast can fill in.
+- Cost: no system-wide search; use a third-party tool such as Raycast instead.
 > Details: [pcbeta thread](https://bbs.pcbeta.com/viewthread-2073020-1-1.html)
 
-### 6. Intel Bluetooth HID devices fail to connect (solved)
+## NVIDIA driver known limits
 
-Bluetooth HID devices (mice, keyboards, etc.) pair but never connect. Solved by moving the Intel Bluetooth drivers to the [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) third-party fork at 2.5.2 (`IntelBluetoothFirmware` / `IntelBTPatcher` / `IntelBluetoothInjector`), together with the fixed BlueToolFixup 2.7.3 and `-btlfxa2dpcheck`.
->
-> ⚠️ The Bluetooth trio is a **third-party fork** — do not replace it with the official build; see [Kexts.en.md](./Kexts.en.md#kexts-that-must-not-follow-official-updates).
+- **Refresh rate after reboot**: both panels sometimes fall back to 60Hz (`0x10000`); select 165 / 152 again in Displays settings.
+- **Internal HiDPI**: 2x backing then scaled, slower than native 1x; measured 1152×648 ~152 fps, 1920×1080 ~146 fps, 2560×1440 ~135 fps. See [docs/hidpi](./hidpi/README.md).
+- **Safari high refresh on the external display**: turn off Safari's "Prefer Page Rendering Updates near 60fps" feature flag so testufo reaches 152; also the WebKit GPU-process sandbox may block `/Library/GPUBundles/NVMTLDriver.bundle` (Safari WebGL / GPU compositing may be limited — a WebKit-side issue).
+- **Chrome / Chromium**: 2D canvas falls back to software rendering (`chrome://gpu`: Canvas: Software only), ~60fps full-screen at 4K; **Firefox** uses NVK / WebRender and reaches 152fps, but follows the main display's refresh rate (Mozilla bug 1759232; the per-monitor pref has no effect yet).
+- **Do not add `nvfbhotplugpoll`**: it makes WindowServer re-set the mode every 2 seconds and blacks out the internal panel.
+- **Sleep / wake**: the S3 solution is verified (`SSDT-USBW.aml` + `USBWakeFixup.kext` + `acpi-wake-type`), see [Sleep.en.md](./Sleep.en.md). With a Redmi K60 plugged in via USB the machine wakes after ~10 s (stable once unplugged).
+- **Driver vs EFI**: the NVIDIA kexts live in `/Library/Extensions`; after updating the driver, rebuild the AuxKC and reboot; `nvrmfb_vram_sysmem=6` is set by the macOS-side LaunchDaemon `com.emilelu.nvaccel-wait.plist` (not in this repository).

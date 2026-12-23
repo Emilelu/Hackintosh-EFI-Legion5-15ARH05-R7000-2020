@@ -2,10 +2,13 @@
 
 > Language: [English](./README.en.md) | 中文（本页）
 
-Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H）专用 OpenCore EFI（OpenCore 1.0.9 dev），基于 SimpleKaruzi 的 EFI 深度调校，力求开箱即用。
+Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H）专用 OpenCore EFI（OpenCore 1.0.9 dev），**NVIDIA GTX 1650 独显直连（dGPU-only）主分支**，两块屏均由 GTX 1650 驱动。
 
-- **支持范围**：实测 Catalina (10.15) ～ Tahoe (26)；Mojave (10.14) 为理论支持，未实测。
-- 各版本安装成果截图见 [Screenshots](./Screenshots)。
+- **支持范围**：**macOS 15 Sequoia 与 macOS 26 Tahoe**（仅这两个大版本；不支持 10.15–14，也不使用核显 / NootedRed）。
+- **AirDrop 可用**：Wi-Fi 使用 ForbiddenItlwm（AWDL）+ BTLEAdvFixup，当前 boot-args 已包含 AWDL 共存调优。
+- **已知遗留问题**：偶发 kernel panic，**疑似与 PCIe 设备中断相关，尚未确认**，仍在长期排查中，见 [docs/KnownIssues.md](./docs/KnownIssues.md)。
+- 旧核显（NootedRed）方案保留在 [`legacy-igpu`](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/legacy-igpu) 分支，支持 macOS 10.15–26，**已归档、不再维护**。
+- 安装成果截图见 [Screenshots](./Screenshots)（Sequoia / Tahoe）。
 
 > ⚠️ **首次使用必须用 OCAT 生成三码。** 仓库内的 config 已清空 SMBIOS 身份（`SystemSerialNumber` / `MLB` / `SystemUUID` 为空，`ROM` 为 0 字节）。直接这样启动，首次进入设置助理时会闪退，随后自动关机或重启。请用 [OCAT（OCAuxiliaryTools）](https://github.com/ic005k/OCAuxiliaryTools) 为 `MacBookPro16,2` 生成一套新三码写入 `PlatformInfo → Generic`，或自行填入合法序列号与 6 字节 ROM（通常取有线网卡 MAC）。三码只保留在本地，不要提交回仓库。
 
@@ -13,106 +16,90 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 | 文档 | 内容 |
 |:---|:---|
-| [docs/Compatibility.md](./docs/Compatibility.md) | 各 macOS 版本差异速查、Wi-Fi 驱动矩阵、Tahoe 音频 |
-| [docs/KnownIssues.md](./docs/KnownIssues.md) | 已知问题与修复（Kernel Panic、蓝牙、卡顿等） |
-| [docs/Kexts.md](./docs/Kexts.md) | Kext 一览、维护须知（⚠️ 含不可更新清单）、NVMeFix 说明 |
-| [docs/Optional.md](./docs/Optional.md) | 可选优化与增强（HiDPI、内建麦克风、常用脚本等） |
-| [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md) | NVIDIA GTX 1650 独显直连分支：4K 152Hz 12bit、内屏 HiDPI（[docs/hidpi](./docs/hidpi/README.md)）、亮度、boot-args |
+| [docs/Compatibility.md](./docs/Compatibility.md) | macOS 15 / 26 差异、ForbiddenItlwm（AirDrop）驱动矩阵、Tahoe 音频 |
+| [docs/KnownIssues.md](./docs/KnownIssues.md) | 已知问题与修复（偶发 panic 排查中、蓝牙、卡顿等） |
+| [docs/Kexts.md](./docs/Kexts.md) | Kext 一览、版本与维护须知（含不可更新清单）、PC611Probe 说明 |
+| [docs/Optional.md](./docs/Optional.md) | 可选优化与增强（HiDPI、启动菜单、内建麦克风、常用脚本等） |
+| [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md) | NVIDIA 驱动、外接 4K 152Hz 12bit、内屏 HiDPI、亮度、已知限制 |
+| [docs/hidpi/README.md](./docs/hidpi/README.md) | 内屏隐藏 HiDPI 模式（override plist + FineDisplay） |
+| [docs/Sleep.md](./docs/Sleep.md) | 睡眠与唤醒：已验证的最终方案与调查记录 |
 
-> 全部文档均有英文版：[README.en.md](./README.en.md) 与 `docs/*.en.md`，各页顶部可互切。各问题修复与工具的链接内联在对应文档条目中。
+> 核心文档均有英文版：[README.en.md](./README.en.md) 与 `docs/*.en.md`，各页顶部可互切；NVIDIA 与 HiDPI 说明目前为中文。
 
-## 配置文件选择
+## 分支与回滚
 
-仓库只保留两份 config（Big Sur 已并入默认 config）。**使用前将所选文件重命名为 `config.plist`**：
+| 分支 | 方案 | 支持系统 | 状态 |
+|:---|:---|:---|:---|
+| `main`（本分支） | NVIDIA GTX 1650 独显直连（dGPU-only） | macOS 15 / 26 | 维护中 |
+| `legacy-igpu` | 核显 + NootedRed（混合模式） | macOS 10.15–26 | 已归档，不再维护 |
 
-| 配置文件 | 适用系统 | 关键差异 |
-|:---|:---|:---|
-| `config_Mojave2Catalina.plist` | Mojave (10.14) ～ Catalina (10.15) | 启用 `SSDT-Disable_XHC0.aml` 禁用第二 XHCI 控制器；开启 `XhciPortLimit`，无 USB 注入 kext；SecureBootModel = `Default`；boot-args 少 `itlwm_he=1` 与 `ipc_control_port_options=0` |
-| `config.plist`（默认） | Big Sur (11.x) ～ Tahoe (26.x) | 预生成 `USBMap.kext` 全版本注入；开启 `XhciPortLimit`；SecureBootModel = `Disabled` |
+整理前的两个分支头保存在 tag：`backup/2026-12-23-main`、`backup/2026-12-23-experimental-nvidia-gtx1650`，可随时恢复。
 
-> 本分支的 `config.plist` 是 N 卡直连实验配置，与主分支不通用，说明见下一节。
->
-> 出厂盘位（GPP1）的处理：macOS 11–15 由默认启用的 `PC711ProbeForce.kext` 强制驱动，macOS 26 原生支持，10.14–10.15 该盘不可用（也不会触发 panic）；`SSDT-Disable_NVMe_GPP1.aml` 在两份 config 中均已默认关闭，仅当确需屏蔽盘位时手动开启。
+## 驱动要求（NVIDIA）
 
-### 关于 NootedRed（仅主分支）
+本 EFI 只负责 OpenCore 侧配置（boot-args、SIP、`IONDRVSupport` block、`NMTrust` 等），NVIDIA 驱动本体需另外安装：
 
-主分支的日常使用依赖 `NootedRed.kext`：全新安装系统时先把它在 `Kernel → Add` 里设为 `false`，进入桌面后再改回 `true` 并重启。
-
-**本实验分支不加载 NootedRed**，内屏由 GTX 1650 驱动，无需上述操作。
-
-## 实验分支：NVIDIA GTX 1650 直连
-
-本分支是 [Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver)
-`feat/r7000-vram-mode6` 的 dGPU-only 配置（独显直连，两块屏都在 GTX 1650 上），与主分支（核显 + NootedRed）互斥。
-
-### 与主分支的差异
-
-| 项 | 主分支 | 本分支 |
-|:---|:---|:---|
-| BIOS | 混合模式（Switchable Graphics 开启） | **独显直连**，内屏归 GTX 1650 |
-| 核显驱动 | NootedRed 启用 | 不加载 |
-| 独显 | `SSDT-Disable_GPU_GPP0.aml` 屏蔽 | 不屏蔽，交给 nullmoth 驱动 |
-| `Kernel → Block` | 仅 `AppleEthernetRL` | 追加 `com.apple.iokit.IONDRVSupport`（避免固件帧缓冲占用 display index 0） |
-| `Booter → Quirks` | OpenCore 默认 | 开启 `AllowRelocationBlock` / `FixupAppleEfiImages` / `DisableVariableWrite`，关闭 `SetupVirtualMap`——驱动 N 卡所需 |
-| APFS | OpenCore 内置 `EnableJumpstart` | `EnableJumpstart=false`，改用 `apfs_aligned.efi` |
-| 音频 | AppleALC + SimpleHDA | 追加 `NMHDA.kext`（HDMI 音频） |
-| SIP | `0x803` | `0x430a0000`（驱动要求） |
-| boot-args | 见下文 | 追加 `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth nvrmsettle=10000 nvrmacpibl=1 nvmaxbpc=12 -itllog`（以当前 `config.plist` 为准） |
-| ACPI / 工具 | — | ACPI 表项数补丁（NBCI 背光 `_DSM`）；`NullMothSafe.efi`（卸载 NVIDIA 驱动 / 临时不加载驱动启动一次）、`OpenShell.efi`（`startup.nsh` 做 acpiview 转储） |
-
-### 实测状态（2026-12-21，macOS 26.7.4，驱动 3.4.1 + `feat/r7000-vram-mode6`）
-
-| 场景 | 结果 |
-|:---|:---|
-| 内屏 2560x1440@165 | **正常**；亮度可调并跨重启保存（`nvrmacpibl=1` + ACPI patch） |
-| 内屏 HiDPI | **可用**：macOS 把 HiDPI 模式藏在 WindowServer 私有模式表里，用 12 字节 desktop-size override + `nvfbhidpi=1` 生成、FineDisplay CLI 切换，见 [docs/hidpi](./docs/hidpi/README.md) |
-| 外接 HKC G28XR 3840x2160@152 | **正常，12bit RGB**（HBR2 + DSC 199 bpp，`nvmaxbpc=12`） |
-| 热插拔（切输入源再切回） | 正常 |
-| 外接 Safari testufo | 152 fps（需关闭 Safari 的「Prefer Page Rendering Updates near 60fps」功能标志） |
-
-驱动改动、测量与失败记录见 [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md)（上游 PR
-<https://github.com/nullmoth/nvidia-macos-driver/pull/804>）。已知限制：开机后两屏有时回到 60Hz 默认，需要重选一次
-165/152；HiDPI 是 2x backing 再缩放（1152x648 ~152fps、1920x1080 ~146、2560x1440 ~135）；
-**不要加 `nvfbhotplugpoll`**（每 2 秒重设模式 → 内屏黑）。
-
-### 注意
-
-- 两份 config 不通用：把本分支的 `config.plist` 直接放到主分支（或反之）会无显示或无法引导。
-- 切回主分支前，先把 BIOS 改回 Switchable Graphics。
+- 驱动仓库：[Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) 分支 `feat/r7000-vram-mode6`（基于 [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver)，上游 PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804)），改动与测量见 [docs/NVIDIA-GTX1650-4K152.md](./docs/NVIDIA-GTX1650-4K152.md)。
+- 驱动 kext 安装到 `/Library/Extensions`（由 1401 app 或驱动仓库 `install.sh` 完成，**不要**从 `EFI/OC/Kexts` 注入）；`NMTrust.kext` 在 Tahoe 上保持代码签名开启，仅放行驱动文件。
+- 引导菜单中的 `1401: Remove NVIDIA driver`、`1401: Start once without NVIDIA driver`（`NullMothSafe.efi`）用于卸载驱动或单次不加载驱动启动；`OpenShell.efi` + `startup.nsh` 可导出 ACPIVIEW dump。
+- `nvrmfb_vram_sysmem=6` 由 macOS 侧 LaunchDaemon `com.emilelu.nvaccel-wait.plist` 设置（不在本 EFI 仓库内）。
 
 ## BIOS 设置
 
-- **启用** Switchable Graphics（双显卡切换）——**本分支例外**，需关闭并切独显直连，见上文
-- UMA Frame Buffer Size ≥ **1G**
-- **关闭** Secure Boot；AMD SVM 与 TPM 可选关闭（不影响使用）
+- **关闭 Switchable Graphics / 设为独显直连（Discrete Graphics）**
+- **开启 Above 4G Decoding**，**关闭 CSM**
+- **关闭 Secure Boot**；AMD SVM 与 TPM 可选关闭（不影响使用）
+- UMA Frame Buffer Size 可保持 ≥ 1G（本分支不使用核显）
 
-## NVMe 兼容说明
+## 配置说明
 
-出厂海力士 PC611 不在 macOS 原生支持列表内（macOS 11–15 触发 Identify 超时 panic）。默认 config 已启用 `PC711ProbeForce.kext`：**强制让 macOS 原生不支持的 NVMe 也能运行**，取代旧的"屏蔽出厂盘位"方案。
+仓库只保留一份 `config.plist`（适用于 macOS 15 / 26；旧版 `config_Mojave2Catalina.plist` 在 `legacy-igpu` 分支）：
 
-- 出厂 PC611 无论在哪个硬盘位，macOS 11–15 都由 PC711ProbeForce 强制驱动；macOS 26 原生支持 PC711，无需加载。
-- 10.14–10.15 低于 PC711Probe 的最低内核要求（不加载）：该版本下出厂盘不可用，但不会触发 panic。
-- `SSDT-Disable_NVMe_GPP1.aml`（屏蔽 GPP1 盘位）在两份 config 中均已默认关闭，仅当 Force 不适用于你的型号时再手动开启。
-- 更换为 WD、Samsung 等兼容硬盘时无需任何处理。
+- SMBIOS 已清空，首次使用请用 OCAT 生成。
+- `csr-active-config = 0x77`（Data `77000000`）：当前实测配置，会降低 SIP 保护，请知悉。
+- `Kernel → Block` 启用 `com.apple.iokit.IONDRVSupport`（Exclude），避免固件帧缓冲占用 display index 0。
+- `Misc → Security → ScanPolicy = 0`（不限制文件系统，Windows/Linux 也会出现在菜单）；`Timeout = 5`，`ShowPicker = true`，`AllowSetDefault = true`（选择器中 `Ctrl+Enter` 设为默认项）。
+- 引导器：OpenCanopy（`PickerMode = External`）+ `HfsPlus` / `OpenRuntime` / `btrfs_x64` / `OpenLinuxBoot` / `ResetNvramEntry` / `ToggleSipEntry`。
 
 ## boot-args
 
+当前 `config.plist` 中的完整 boot-args（以 config 为准）：
+
 ```
--v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1
+-v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1 -ibtcompatbeta revpatch=sbvmm,cpuname nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 nvrmsettle=10000 -btleadv -btleadvnodupfilter -itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3 -btleadvlocalkeys -btleadvirklist nvrmacpibl=1 nvmaxbpc=12 -itllog nvfbhidpi=1 -itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0
 ```
 
 | 参数 | 作用 |
 |:---|:---|
-| `-v debug=0x100 keepsyms=1` | 详细启动日志与内核调试信息，便于排错 |
-| `ipc_control_port_options=0` | 改善 Electron 应用兼容性 |
-| `-lilubetaall` | 允许 Lilu 及其插件在所有系统版本加载 |
-| `-amfipassbeta` | 允许 AMFIPass 加载（配合 OCLP-MOD） |
+| `-v debug=0x100 keepsyms=1` | 详细启动日志与内核符号，便于排查偶发 panic |
+| `ipc_control_port_options=0` | 改善 Electron 应用兼容性（NVIDIA 驱动也要求） |
+| `-lilubetaall` | 允许 Lilu 及插件在所有系统版本加载 |
+| `-amfipassbeta` | 允许 AMFIPass 加载 |
 | `-vi2c-force-polling` | I2C 触摸板强制轮询 |
-| `alcid=101` | 声卡 layout-id 注入 |
-| `-btlfxa2dpcheck` | 修复 Intel 蓝牙 + AirPods 无声（Monterey+ 生效） |
-| `itlwm_he=1` | Intel AX200 启用 Wi-Fi 6（HE）模式 |
+| `alcid=101` | 声卡 layout-id |
+| `-btlfxa2dpcheck` | 修复 Intel 蓝牙 + AirPods 无声 |
+| `itlwm_he=1` | Intel AX200 Wi-Fi 6（HE）模式 |
+| `-ibtcompatbeta` | IntelBluetoothFirmware（emulatorchen fork）兼容开关 |
+| `revpatch=sbvmm,cpuname` | RestrictEvents：CPU 名称等修复 |
+| `nvfb=1 nvaccel=1 nvfbheads=4` | NVIDIA 帧缓冲 / 加速器 / 4 个显示头 |
+| `-nvkmsnosmooth` | NVIDIA 驱动行为参数（见驱动仓库） |
+| `amfi_get_out_of_my_way=0x1 amfi=0x80` | 放宽 AMFI，让 WindowServer 加载 NVMTLDriver.bundle |
+| `nvrmsettle=10000` | NVIDIA 驱动启动等待参数 |
+| `nvrmacpibl=1` | 启用 ACPI NBCI 背光补丁，内屏亮度可调并持久化 |
+| `nvmaxbpc=12` | 允许 12 bpc，外屏 4K 152Hz 12bit 所需 |
+| `nvfbhidpi=1` | 生成内屏隐藏 HiDPI 模式 |
+| `-btleadv -btleadvnodupfilter -btleadvlocalkeys -btleadvirklist` | ForbiddenItlwm / BTLEAdvFixup：AirDrop 与蓝牙 LE 广播 / Instant Hotspot 相关修复 |
+| `-itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3` | ForbiddenItlwm：AWDL 调度 / WPA3 相关参数 |
+| `-itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0` | Wi-Fi / AWDL 共存调优：普通 Wi-Fi 保持信道 149 的同时保持 AirDrop 可用 |
+| `-itllog` | itlwm 调试日志（排查时可留） |
 
-两份 config 的 boot-args 仅差 `itlwm_he=1` 与 `ipc_control_port_options=0`（低版本用不到，已省略），其余完全相同。
+> 不要添加 `nvfbhotplugpoll`（每 2 秒重设模式会导致内屏黑）。更新 macOS 前按 ForbiddenItlwm 上游建议先不带 `-btleadv` 等参数启动一次，否则增量更新可能失败。
+
+## AirDrop 与 Wi-Fi
+
+- 无线网卡 Intel AX200 由 ForbiddenItlwm 0.8.0（Sequoia / Tahoe 各一份构建）驱动；它基于 AirportItlwm 增加 AWDL，因此 **AirDrop 可用**，同时普通 Wi-Fi 保持连接。
+- 配套 `BTLEAdvFixup` 0.9.14（Sequoia / Tahoe）处理蓝牙 LE 广播 / IRK，用于 AirDrop 发现与 Instant Hotspot。
+- 共存调优来自 12-22 的同步提交：AirDrop 保持可用，普通 Wi-Fi 保持信道 149，单流约 240 Mbps / 8 流约 344 Mbps / ping 约 2 ms；`itlwm_he=1` 保留（11ax 约 720 Mbps）。
 
 ## 硬件配置
 
@@ -121,29 +108,46 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | 主板 | LENOVO LNVNB161216 | AMD 平台笔记本（海外对应机型：Lenovo Legion 5 15ARH05） |
 | BIOS | EUCN41WW (2023-09-20) | UEFI，Secure Boot 已在 BIOS 内禁用 |
 | CPU | AMD Ryzen 7 4800H (Renoir) | 8 核心 16 线程 |
-| 独立显卡 | NVIDIA GeForce GTX 1650 | 本分支由社区驱动 [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver) 接管；主分支用 `SSDT-Disable_GPU_GPP0.aml` 屏蔽 |
-| 核显 | AMD Radeon(TM) Graphics (Renoir) | 已通过 UMAF 解锁并将显存设为 4G（NootedRed 最低 512M，建议 ≥1G） |
-| 内建显示器 | LQ156T1JW05 | 2560x1440 @ 165Hz（自行更换）；主分支连接核显并注入 EDID，**本分支为独显直连，内屏归 GTX 1650** |
+| 独立显卡 | NVIDIA GeForce GTX 1650 | 本分支唯一显示 GPU，由 [Emilelu/nvidia-macos-driver](https://github.com/Emilelu/nvidia-macos-driver) `feat/r7000-vram-mode6` 驱动 |
+| 核显 | AMD Radeon(TM) Graphics (Renoir) | 独显直连模式下不使用；本分支不加载 NootedRed |
+| 内建显示器 | LQ156T1JW05 | 2560x1440 @ 165Hz（自行更换）；内屏直连 GTX 1650 |
 | 有线网卡 | Realtek RTL8168/8111 | 设备 ID `10EC-8168` |
-| 无线网卡 | Intel Wi-Fi 6 AX200 | 设备 ID `8086-2723` |
-| 蓝牙 | Intel Wireless Bluetooth | 设备 ID `8087-0029`；AirPods 无声与 HID 设备连接问题均已修复（见 [KnownIssues.md](./docs/KnownIssues.md#2-intel-蓝牙连接-airpods-无声已修复)） |
+| 无线网卡 | Intel Wi-Fi 6 AX200 | 设备 ID `8086-2723`，ForbiddenItlwm + BTLEAdvFixup |
+| 蓝牙 | Intel Wireless Bluetooth | 设备 ID `8087-0029`；AirPods 无声与 HID 问题均已修复（见 KnownIssues） |
 | 声卡 | Realtek ALC257 | 设备 ID `10EC-0257`，layout-id = 101 |
-| NVMe SSD（出厂） | SK hynix HFS512GD9TNI-L2A0B (PC611) | macOS 原生不支持，默认由 `PC711ProbeForce.kext` 强制驱动（见下文） |
+| NVMe SSD（出厂） | SK hynix HFS512GD9TNI-L2A0B (PC611) | 由 `PC611Probe.kext` 1.2.9 处理 MSI-X 兼容 |
 | NVMe SSD（加装） | WD Blue SN570 500GB | 系统盘 |
 | 触摸板 | SYNA2BA6 | I2C HID，VoodooI2C 轮询模式驱动 |
 | 键盘 | PS/2 (FUJ7401) | VoodooPS2Controller 驱动 |
 
-## 新驱动方案与实验分支出处
+## 实测状态（macOS 26.7.4，驱动 3.4.1 + `feat/r7000-vram-mode6`）
+
+| 场景 | 结果 |
+|:---|:---|
+| 内屏 2560x1440@165 | 正常；亮度可调并跨重启保存（`nvrmacpibl=1` + NBCI ACPI patch） |
+| 内屏 HiDPI | 可用：隐藏 WindowServer 模式 + 12 字节 desktop-size override + `nvfbhidpi=1`，FineDisplay CLI 切换，见 [docs/hidpi](./docs/hidpi/README.md) |
+| 外接 HKC G28XR 3840x2160@152 | 正常，12bit RGB（HBR2 + DSC 199 bpp，`nvmaxbpc=12`） |
+| 热插拔 | 正常 |
+| AirDrop | 可用（ForbiddenItlwm AWDL + BTLEAdvFixup） |
+| 睡眠 / 唤醒 | 已实装并验证 S3 唤醒方案（SSDT-USBW + USBWakeFixup + acpi-wake-type），见 [docs/Sleep.md](./docs/Sleep.md) |
+| 已知问题 | 偶发 kernel panic，疑似 PCIe 设备中断相关，未确认，排查中 |
+
+已知限制：开机后两屏有时回到 60Hz 默认，需要重选一次 165/152；HiDPI 是 2x backing 再缩放（1152x648 ~152fps、1920x1080 ~146、2560x1440 ~135）；Safari 外接 testufo 需关闭「Prefer Page Rendering Updates near 60fps」功能标志；**不要加 `nvfbhotplugpoll`**。
+
+## 驱动来源与致谢
 
 | 项 | 出处 |
 |:---|:---|
-| AirportItlwm Sequoia / Tahoe 2.4.0 构建（官方 itlwm release 仅到 Sonoma） | <https://github.com/laobamac/itlwm/releases> |
-| SimpleHDA：恢复 Tahoe 移除的 AppleHDA（laobamac） | <https://github.com/laobamac/SimpleHDA> |
-| USB 预生成映射新思路（win10Q，B 站视频） | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
-| IntelBluetoothFirmware 第三方 fork（修复 HID 连接，勿用官方版） | <https://github.com/emulatorchen/IntelBluetoothFirmware> |
-| nullmoth/nvidia-macos-driver：NVIDIA 社区驱动实验（Turing 及更新；主分支保持核显方案） | <https://github.com/nullmoth/nvidia-macos-driver> |
-| ↳ 驱动分支 `feat/r7000-vram-mode6` 与上游 PR #804（DSC/HBR2、RM vblank fallback、文档） | <https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6> · <https://github.com/nullmoth/nvidia-macos-driver/pull/804> |
-| ↳ 实验分支 experimental-nvidia-gtx1650（N 卡 config） | <https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H/tree/experimental-nvidia-gtx1650> |
+| NVIDIA 驱动（Turing+，Metal） | [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver) · 本机分支 [Emilelu/nvidia-macos-driver `feat/r7000-vram-mode6`](https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6) · 上游 PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804) |
+| ForbiddenItlwm（AirDrop / AWDL for Intel Wi-Fi） | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) |
+| BTLEAdvFixup | 随 ForbiddenItlwm 发布（`com.retropineaple.BTLEAdvFixup` 0.9.14） |
+| PC611Probe（SK hynix PC611 NVMe MSI-X 修复） | [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) |
+| USBWakeFixup | [osy/USBWakeFixup](https://github.com/osy/USBWakeFixup) |
+| SimpleHDA（恢复 Tahoe AppleHDA） | [laobamac/SimpleHDA](https://github.com/laobamac/SimpleHDA) |
+| IntelBluetoothFirmware 第三方 fork（修复 HID） | [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) |
+| BlueToolFixup 修复版（AirPods A2DP） | [hexxyan/BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) |
+| USB 预生成映射思路（win10Q） | <https://www.bilibili.com/video/BV1YK9XBqEbK/> |
+| AMDXHCIPreflight / NMTrust | 本机定制（`com.emilelu.*`）/ NullMoth 驱动生态 |
 
 ## 后记
 
@@ -166,4 +170,4 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 ---
 
-*本 EFI 已涵盖目前所有已知问题的修复。因系统版本差异较多，请务必选择对应的配置文件。如遇到新问题，欢迎提交 Issue & Pull Request。*
+*本 EFI 已涵盖目前所有已知问题的修复；当前仍有一个偶发 kernel panic 在排查中（见 [docs/KnownIssues.md](./docs/KnownIssues.md)）。如遇到新问题，欢迎提交 Issue & Pull Request。*
