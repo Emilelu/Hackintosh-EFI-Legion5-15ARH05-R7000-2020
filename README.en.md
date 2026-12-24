@@ -104,8 +104,8 @@ The full boot-args in the current `config.plist` (the config is authoritative):
 
 ## AirDrop and Wi-Fi
 
-- The Intel AX200 is driven by ForbiddenItlwm 0.8.0 (one build each for Sequoia and Tahoe). It adds AWDL on top of AirportItlwm, so **AirDrop works** while normal Wi-Fi stays connected.
-- The companion `BTLEAdvFixup` 0.9.14 (Sequoia / Tahoe) handles BLE advertising / IRK for AirDrop discovery and Instant Hotspot.
+- The Intel AX200 is driven by ForbiddenItlwm 0.8.0-alpha.2 (one build each for Sequoia and Tahoe). It adds AWDL on top of AirportItlwm, so **AirDrop works** while normal Wi-Fi stays connected.
+- The companion `BTLEAdvFixup` 0.9.15 (Sequoia / Tahoe) handles BLE advertising / IRK for AirDrop discovery and Instant Hotspot.
 - Coexistence tuning comes from the 12-22 sync commit: AirDrop stays enabled while normal Wi-Fi stays on channel 149 (single stream ≈240 Mbps, 8 streams ≈344 Mbps, ping ≈2 ms); `itlwm_he=1` is kept (11ax ≈720 Mbps).
 
 ## Hardware
@@ -149,7 +149,7 @@ Known limits: after boot both panels sometimes fall back to 60 Hz and need 165/1
 |:---|:---|
 | NVIDIA driver (Turing+, Metal) | [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver) · this machine's branch [Emilelu/nvidia-macos-driver `feat/r7000-vram-mode6`](https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6) · upstream PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804) |
 | ForbiddenItlwm (AirDrop / AWDL for Intel Wi-Fi) | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) |
-| BTLEAdvFixup | shipped with ForbiddenItlwm (`com.retropineaple.BTLEAdvFixup` 0.9.14) |
+| BTLEAdvFixup | shipped with ForbiddenItlwm (`com.retropineaple.BTLEAdvFixup` 0.9.15) |
 | PC611Probe (SK hynix PC611 NVMe MSI-X fix) | [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) |
 | USBWakeFixup | [osy/USBWakeFixup](https://github.com/osy/USBWakeFixup) |
 | SimpleHDA (restores AppleHDA on Tahoe) | [laobamac/SimpleHDA](https://github.com/laobamac/SimpleHDA) |

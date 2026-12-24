@@ -104,8 +104,8 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 ## AirDrop 与 Wi-Fi
 
-- 无线网卡 Intel AX200 由 ForbiddenItlwm 0.8.0（Sequoia / Tahoe 各一份构建）驱动；它基于 AirportItlwm 增加 AWDL，因此 **AirDrop 可用**，同时普通 Wi-Fi 保持连接。
-- 配套 `BTLEAdvFixup` 0.9.14（Sequoia / Tahoe）处理蓝牙 LE 广播 / IRK，用于 AirDrop 发现与 Instant Hotspot。
+- 无线网卡 Intel AX200 由 ForbiddenItlwm 0.8.0-alpha.2（Sequoia / Tahoe 各一份构建）驱动；它基于 AirportItlwm 增加 AWDL，因此 **AirDrop 可用**，同时普通 Wi-Fi 保持连接。
+- 配套 `BTLEAdvFixup` 0.9.15（Sequoia / Tahoe）处理蓝牙 LE 广播 / IRK，用于 AirDrop 发现与 Instant Hotspot。
 - 共存调优来自 12-22 的同步提交：AirDrop 保持可用，普通 Wi-Fi 保持信道 149，单流约 240 Mbps / 8 流约 344 Mbps / ping 约 2 ms；`itlwm_he=1` 保留（11ax 约 720 Mbps）。
 
 ## 硬件配置
@@ -149,7 +149,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 |:---|:---|
 | NVIDIA 驱动（Turing+，Metal） | [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver) · 本机分支 [Emilelu/nvidia-macos-driver `feat/r7000-vram-mode6`](https://github.com/Emilelu/nvidia-macos-driver/tree/feat/r7000-vram-mode6) · 上游 PR [#804](https://github.com/nullmoth/nvidia-macos-driver/pull/804) |
 | ForbiddenItlwm（AirDrop / AWDL for Intel Wi-Fi） | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) |
-| BTLEAdvFixup | 随 ForbiddenItlwm 发布（`com.retropineaple.BTLEAdvFixup` 0.9.14） |
+| BTLEAdvFixup | 随 ForbiddenItlwm 发布（`com.retropineaple.BTLEAdvFixup` 0.9.15） |
 | PC611Probe（SK hynix PC611 NVMe MSI-X 修复） | [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) |
 | USBWakeFixup | [osy/USBWakeFixup](https://github.com/osy/USBWakeFixup) |
 | SimpleHDA（恢复 Tahoe AppleHDA） | [laobamac/SimpleHDA](https://github.com/laobamac/SimpleHDA) |

@@ -39,7 +39,7 @@ When macOS `bluetoothd` sets up the A2DP channel it reads the Bluetooth hardware
 ### 5. Intel Bluetooth HID devices cannot connect (fixed)
 
 Bluetooth HID devices (mouse, keyboard, etc.) pair but fail to connect. Switching the Intel Bluetooth drivers to the 2.5.2 third-party fork of [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware), with the fixed BlueToolFixup 2.7.3 and `-btlfxa2dpcheck`, fixes it.
-> BLE advertising / IRK on this branch is handled by `BTLEAdvFixup` 0.9.14; `IntelBTPatcher.kext` hooks the same function as BTLEAdvFixup and has been **removed** (do not re-enable it).
+> BLE advertising / IRK on this branch is handled by `BTLEAdvFixup` 0.9.15; `IntelBTPatcher.kext` hooks the same function as BTLEAdvFixup and has been **removed** (do not re-enable it).
 >
 > ⚠️ IntelBluetoothFirmware is a **third-party fork**; do not replace it with the official build — see [Kexts.en.md](./Kexts.en.md#kexts-that-must-not-follow-upstream-updates).
 

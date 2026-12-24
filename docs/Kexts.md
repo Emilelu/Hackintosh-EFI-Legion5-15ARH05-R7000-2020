@@ -19,8 +19,8 @@
 | 音频 | `AppleALC` | 1.9.8 | 声卡编解码（`alcid=101`） |
 | | `SimpleHDA` | 1.0.4 | 恢复 Tahoe 移除的 AppleHDA（MinKernel 25.0.0） |
 | 有线网 | `RealtekRTL8111` | 3.0.4 | Realtek 网卡驱动 |
-| 无线 | `ForbiddenItlwm`（Sequoia / Tahoe） | 0.8.0 | Intel AX200 Wi-Fi + AWDL / AirDrop（基于 AirportItlwm，retropineaple） |
-| | `BTLEAdvFixup`（Sequoia / Tahoe） | 0.9.14 | 蓝牙 LE 广播 / IRK 修复（ForbiddenItlwm 配套，`-btleadv*` 参数） |
+| 无线 | `ForbiddenItlwm`（Sequoia / Tahoe） | 0.8.0-alpha.2 | Intel AX200 Wi-Fi + AWDL / AirDrop（基于 AirportItlwm，retropineaple） |
+| | `BTLEAdvFixup`（Sequoia / Tahoe） | 0.9.15 | 蓝牙 LE 广播 / IRK 修复（ForbiddenItlwm 配套，`-btleadv*` 参数） |
 | 蓝牙 | `IntelBluetoothFirmware` | 2.5.2 | Intel 蓝牙固件（**emulatorchen fork**，勿用官方版） |
 | | `BlueToolFixup`（修复版） | 2.7.3 | 含 AirPods A2DP 无声修复 ⚠️ 勿更新，见下文 |
 | | `IntelBTPatcher` | — | **已移除**：与 BTLEAdvFixup hook 同一函数，必须保持禁用 |
@@ -47,7 +47,7 @@
 |:---|:---|
 | `BlueToolFixup.kext` 2.7.3 | 来自 [BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) 的修复版，含 A2DP 时钟读取补丁；官方版无此修复，替换后 AirPods 会再度无声（配套 `-btlfxa2dpcheck` 也会失效） |
 | `IntelBluetoothFirmware.kext` 2.5.2 | 来自 [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) 第三方 fork，修复 HID 设备无法连接；更新只跟该 fork |
-| `ForbiddenItlwm-*.kext` / `BTLEAdvFixup-*.kext` 0.8.0 / 0.9.14 | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) 按 macOS 版本分别构建的 AWDL / AirDrop 版本；每个系统必须用对应构建，更新请整套换 |
+| `ForbiddenItlwm-*.kext` / `BTLEAdvFixup-*.kext` 0.8.0-alpha.2 / 0.9.15 | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) 按 macOS 版本分别构建的 AWDL / AirDrop 版本；每个系统必须用对应构建，更新请整套换 |
 | `PC611Probe.kext` 1.2.9 | [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) 本机自研构建 |
 | `AMDXHCIPreflight.kext` 3.1.1 | [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) 本机自研 xHCI 预初始化 kext |
 | `NMTrust.kext` 1.0.0 | NullMoth 驱动生态配套（Tahoe 代码签名放行名单），随驱动版本配套更新 |

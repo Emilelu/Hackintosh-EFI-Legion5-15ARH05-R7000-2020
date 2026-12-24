@@ -19,8 +19,8 @@
 | Audio | `AppleALC` | 1.9.8 | Audio codec (`alcid=101`) |
 | | `SimpleHDA` | 1.0.4 | Restores AppleHDA removed in Tahoe (MinKernel 25.0.0) |
 | Ethernet | `RealtekRTL8111` | 3.0.4 | Realtek NIC driver |
-| Wi-Fi | `ForbiddenItlwm` (Sequoia / Tahoe) | 0.8.0 | Intel AX200 Wi-Fi + AWDL / AirDrop (based on AirportItlwm, retropineaple) |
-| | `BTLEAdvFixup` (Sequoia / Tahoe) | 0.9.14 | BLE advertising / IRK fix (companion to ForbiddenItlwm, `-btleadv*` flags) |
+| Wi-Fi | `ForbiddenItlwm` (Sequoia / Tahoe) | 0.8.0-alpha.2 | Intel AX200 Wi-Fi + AWDL / AirDrop (based on AirportItlwm, retropineaple) |
+| | `BTLEAdvFixup` (Sequoia / Tahoe) | 0.9.15 | BLE advertising / IRK fix (companion to ForbiddenItlwm, `-btleadv*` flags) |
 | Bluetooth | `IntelBluetoothFirmware` | 2.5.2 | Intel Bluetooth firmware (**emulatorchen fork**, not the official build) |
 | | `BlueToolFixup` (fix build) | 2.7.3 | AirPods A2DP no-sound fix ⚠️ do not update, see below |
 | | `IntelBTPatcher` | — | **Removed**: hooks the same function as BTLEAdvFixup and must stay disabled |
@@ -47,7 +47,7 @@ These kexts are modified, third-party forks or custom builds for this machine; *
 |:---|:---|
 | `BlueToolFixup.kext` 2.7.3 | Fix build from [BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP) with the A2DP clock-read patch; the official build lacks it and AirPods go silent again (the companion `-btlfxa2dpcheck` stops helping) |
 | `IntelBluetoothFirmware.kext` 2.5.2 | Third-party fork from [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) fixing HID connections; only follow that fork |
-| `ForbiddenItlwm-*.kext` / `BTLEAdvFixup-*.kext` 0.8.0 / 0.9.14 | Per-macOS-version AWDL / AirDrop builds from [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm); each macOS version needs its matching build — update the whole set |
+| `ForbiddenItlwm-*.kext` / `BTLEAdvFixup-*.kext` 0.8.0-alpha.2 / 0.9.15 | Per-macOS-version AWDL / AirDrop builds from [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm); each macOS version needs its matching build — update the whole set |
 | `PC611Probe.kext` 1.2.9 | custom self-developed build for this machine from [Emilelu/PC611Probe](https://github.com/Emilelu/PC611Probe) |
 | `AMDXHCIPreflight.kext` 3.1.1 | self-developed xHCI preflight kext from [Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight) |
 | `NMTrust.kext` 1.0.0 | NullMoth driver-ecosystem companion (Tahoe code-signing allowlist); update together with the driver |

@@ -39,7 +39,7 @@ macOS 的 `bluetoothd` 在建立 A2DP 通道时会读取蓝牙硬件时钟（HCI
 ### 5. Intel 蓝牙 HID 设备无法连接（已解决）
 
 蓝牙 HID 设备（鼠标、键盘等）配对后无法连接。随 Intel 蓝牙驱动整体换用 [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) 第三方 fork 的 2.5.2 解决，配合修复版 BlueToolFixup 2.7.3 与 `-btlfxa2dpcheck`。
-> 本分支的蓝牙 LE 广播 / IRK 由 `BTLEAdvFixup` 0.9.14 处理；`IntelBTPatcher.kext` 与 BTLEAdvFixup hook 同一函数，**已移除**（不得再启用）。
+> 本分支的蓝牙 LE 广播 / IRK 由 `BTLEAdvFixup` 0.9.15 处理；`IntelBTPatcher.kext` 与 BTLEAdvFixup hook 同一函数，**已移除**（不得再启用）。
 >
 > ⚠️ IntelBluetoothFirmware 为**第三方 fork**，请勿替换为官方版本，详见 [Kexts.md](./Kexts.md#不能跟随官方更新的-kext)。
 

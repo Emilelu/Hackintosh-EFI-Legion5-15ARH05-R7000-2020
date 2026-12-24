@@ -12,8 +12,8 @@ This branch (`main`) **supports macOS 15 Sequoia and macOS 26 Tahoe only**, and 
 
 | Item | Sequoia (15.x) | Tahoe (26.x) |
 |:---|:---|:---|
-| Wi-Fi / AirDrop | `ForbiddenItlwm-Sequoia` 0.8.0 (MinKernel 24.2.0–24.99.99) | `ForbiddenItlwm-Tahoe` 0.8.0 (MinKernel 25.0.0–25.99.99) |
-| Bluetooth LE advertising / IRK | `BTLEAdvFixup-Sequoia` 0.9.14 | `BTLEAdvFixup-Tahoe` 0.9.14 |
+| Wi-Fi / AirDrop | `ForbiddenItlwm-Sequoia` 0.8.0-alpha.2 (MinKernel 24.2.0–24.99.99) | `ForbiddenItlwm-Tahoe` 0.8.0-alpha.2 (MinKernel 25.0.0–25.99.99) |
+| Bluetooth LE advertising / IRK | `BTLEAdvFixup-Sequoia` 0.9.15 | `BTLEAdvFixup-Tahoe` 0.9.15 |
 | Audio | native AppleHDA + `AppleALC` 1.9.8 | `SimpleHDA` 1.0.4 (MinKernel 25) restores AppleHDA + `AppleALC` |
 | Code signing / AMFI | `AMFIPass` 1.4.1 (MinKernel 24.0.0) | `AMFIPass` + `NMTrust` 1.0.0 (MinKernel 25.0.0, driver files only) |
 | NVMe (factory PC611) | `PC611Probe` 1.2.9 (MinKernel 21.0.0) | `PC611Probe` 1.2.9 (Tahoe defers MSI-X to the CreateDeviceInterrupt route) |
@@ -23,8 +23,8 @@ This branch (`main`) **supports macOS 15 Sequoia and macOS 26 Tahoe only**, and 
 
 ## Wi-Fi / AirDrop
 
-- **ForbiddenItlwm 0.8.0** ([retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm)): adds AWDL on top of AirportItlwm so the Intel AX200 supports **AirDrop** (verified working) while normal Wi-Fi stays connected.
-- **BTLEAdvFixup 0.9.14**: companion BLE advertising / IRK fix (AirDrop discovery, Instant Hotspot, etc.).
+- **ForbiddenItlwm 0.8.0-alpha.2** ([retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm)): adds AWDL on top of AirportItlwm so the Intel AX200 supports **AirDrop** (verified working) while normal Wi-Fi stays connected.
+- **BTLEAdvFixup 0.9.15**: companion BLE advertising / IRK fix (AirDrop discovery, Instant Hotspot, etc.).
 - Current boot-args (already in config):
   - `-btleadv -btleadvnodupfilter -btleadvlocalkeys -btleadvirklist`
   - `-itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3`
