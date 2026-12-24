@@ -33,7 +33,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 | 配置文件 | 适用系统 | 关键差异 |
 |:---|:---|:---|
-| `config_Mojave2Catalina.plist` | Mojave (10.14) ～ Catalina (10.15) | 启用 `SSDT-Disable_XHC0.aml` 禁用第二 XHCI 控制器；开启 `XhciPortLimit`，无 USB 注入 kext（Catalina 可加载 AMDXHCIPreflight）；SecureBootModel = `Default`；boot-args 少 `itlwm_he=1` 与 `ipc_control_port_options=0` |
+| `config_Mojave2Catalina.plist` | Mojave (10.14) ～ Catalina (10.15) | 启用 `SSDT-Disable_XHC0.aml` 禁用第二 XHCI 控制器；开启 `XhciPortLimit`，无 USB 注入 kext（Catalina 可加载 AMDXHCIPreflight）；SecureBootModel = `Default`；boot-args 少 `itlwm_he=1`、`-btleadv` 与 `ipc_control_port_options=0` |
 | `config.plist`（默认） | Big Sur (11.x) ～ Tahoe (26.x) | 预生成 `USBMap.kext` 全版本注入；开启 `XhciPortLimit`；`AMDXHCIPreflight` 接管 xHCI 预初始化；SecureBootModel = `Disabled` |
 
 > 4600H（6 核）请使用预生成的 `EFI/OC/config-4600H.plist`（重命名为 `config.plist`），或运行 `python3 tools/set-model.py EFI/OC/config.plist --cpu 4600H`，详见 [docs/Models.md](./docs/Models.md)。
@@ -68,7 +68,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 ## boot-args
 
 ```
--v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1
+-v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1 -btleadv
 ```
 
 | 参数 | 作用 |
@@ -81,8 +81,9 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | `alcid=101` | 声卡 layout-id 注入 |
 | `-btlfxa2dpcheck` | 修复 Intel 蓝牙 + AirPods 无声（Monterey+ 生效） |
 | `itlwm_he=1` | Intel AX200 启用 Wi-Fi 6（HE）模式 |
+| `-btleadv` | ForbiddenItlwm / BTLEAdvFixup：AirDrop 与蓝牙 LE 广播（Ventura / Sonoma 14.4+；BTLEAdvFixup 取代 IntelBTPatcher，需配合修复版 BlueToolFixup） |
 
-两份 config 的 boot-args 仅差 `itlwm_he=1` 与 `ipc_control_port_options=0`（低版本用不到，已省略），其余完全相同。
+两份 config 的 boot-args 仅差 `itlwm_he=1`、`-btleadv` 与 `ipc_control_port_options=0`（低版本用不到，已省略），其余完全相同。
 
 ## 硬件配置
 
@@ -110,6 +111,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | 项 | 出处 |
 |:---|:---|
 | AirportItlwm Sequoia / Tahoe 2.4.0 构建（官方 itlwm release 仅到 Sonoma） | <https://github.com/laobamac/itlwm/releases> |
+| ForbiddenItlwm 0.8.0-alpha.2 / BTLEAdvFixup 0.9.15（Ventura 13.7.8、Sonoma 14.4+ 的 Wi-Fi + AWDL / AirDrop 与蓝牙 LE 广播） | <https://github.com/retropineaple/ForbiddenItlwm> |
 | SimpleHDA：恢复 Tahoe 移除的 AppleHDA（laobamac） | <https://github.com/laobamac/SimpleHDA> |
 | PC611Probe：SK hynix PC611 NVMe MSI-X 兼容修复（自研） | <https://github.com/Emilelu/PC611Probe> |
 | AMDXHCIPreflight：Renoir xHCI 预初始化（自研） | <https://github.com/Emilelu/amdxhci-preflight> |

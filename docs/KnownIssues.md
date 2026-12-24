@@ -51,3 +51,5 @@ Tahoe 上 Finder、右键菜单、打开应用卡顿的常见主因是 Spotlight
 蓝牙 HID 设备（鼠标、键盘等）配对后无法连接。随 Intel 蓝牙驱动整体换用 [emulatorchen/IntelBluetoothFirmware](https://github.com/emulatorchen/IntelBluetoothFirmware) 第三方 fork 的 2.5.2（`IntelBluetoothFirmware` / `IntelBTPatcher` / `IntelBluetoothInjector`）解决，配合修复版 BlueToolFixup 2.7.3 与 `-btlfxa2dpcheck`。
 >
 > ⚠️ 蓝牙三件套为**第三方 fork**，请勿替换为官方版本，详见 [Kexts.md](./Kexts.md#不能跟随官方更新的-kext)。
+>
+> 说明：Ventura 13.7.8 与 Sonoma 14.4+ 改用 `BTLEAdvFixup`（0.9.15）接管 `IntelBTPatcher` 的职责。两者 hook 同一函数，`IntelBTPatcher` 的 MaxKernel 已限制为 21.99.99，不会与 `BTLEAdvFixup` 同时加载；`IntelBluetoothFirmware` 与修复版 `BlueToolFixup` 仍需保留，并添加 `-btleadv`。
