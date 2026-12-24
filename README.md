@@ -73,7 +73,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 当前 `config.plist` 中的完整 boot-args（以 config 为准）：
 
 ```
--v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1 -ibtcompatbeta revpatch=sbvmm,cpuname nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 nvrmsettle=10000 -btleadv -btleadvnodupfilter -itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3 -btleadvlocalkeys -btleadvirklist nvrmacpibl=1 nvmaxbpc=12 -itllog nvfbhidpi=1 -itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0
+-v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1 -ibtcompatbeta revpatch=sbvmm,cpuname nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 nvrmsettle=10000 -btleadv -btleadvnodupfilter -itlawdlamsdurx -itlawdlamsdutx -btleadvlocalkeys -btleadvirklist nvrmacpibl=1 nvmaxbpc=12 -itllog nvfbhidpi=1 -itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0
 ```
 
 | 参数 | 作用 |
@@ -96,7 +96,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | `nvmaxbpc=12` | 允许 12 bpc，外屏 4K 152Hz 12bit 所需 |
 | `nvfbhidpi=1` | 生成内屏隐藏 HiDPI 模式 |
 | `-btleadv -btleadvnodupfilter -btleadvlocalkeys -btleadvirklist` | ForbiddenItlwm / BTLEAdvFixup：AirDrop 与蓝牙 LE 广播 / Instant Hotspot 相关修复 |
-| `-itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3` | ForbiddenItlwm：AWDL 调度 / WPA3 相关参数 |
+| `-itlawdlamsdurx -itlawdlamsdutx` | ForbiddenItlwm：AWDL 调度参数 |
 | `-itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0` | Wi-Fi / AWDL 共存调优：普通 Wi-Fi 保持信道 149 的同时保持 AirDrop 可用 |
 | `-itllog` | itlwm 调试日志（排查时可留） |
 

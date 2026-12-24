@@ -73,7 +73,7 @@ The main config is a single `config.plist` (for macOS 15 / 26; the old `config_M
 The full boot-args in the current `config.plist` (the config is authoritative):
 
 ```
--v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1 -ibtcompatbeta revpatch=sbvmm,cpuname nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 nvrmsettle=10000 -btleadv -btleadvnodupfilter -itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3 -btleadvlocalkeys -btleadvirklist nvrmacpibl=1 nvmaxbpc=12 -itllog nvfbhidpi=1 -itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0
+-v debug=0x100 keepsyms=1 ipc_control_port_options=0 -lilubetaall -amfipassbeta -vi2c-force-polling alcid=101 -btlfxa2dpcheck itlwm_he=1 -ibtcompatbeta revpatch=sbvmm,cpuname nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 nvrmsettle=10000 -btleadv -btleadvnodupfilter -itlawdlamsdurx -itlawdlamsdutx -btleadvlocalkeys -btleadvirklist nvrmacpibl=1 nvmaxbpc=12 -itllog nvfbhidpi=1 -itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0
 ```
 
 | Argument | Purpose |
@@ -96,7 +96,7 @@ The full boot-args in the current `config.plist` (the config is authoritative):
 | `nvmaxbpc=12` | Allows 12 bpc for external 4K 152Hz 12-bit |
 | `nvfbhidpi=1` | Generates the hidden internal HiDPI modes |
 | `-btleadv -btleadvnodupfilter -btleadvlocalkeys -btleadvirklist` | ForbiddenItlwm / BTLEAdvFixup: AirDrop, BLE advertising and Instant Hotspot fixes |
-| `-itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3` | ForbiddenItlwm: AWDL scheduling / WPA3 parameters |
+| `-itlawdlamsdurx -itlawdlamsdutx` | ForbiddenItlwm: AWDL scheduling parameters |
 | `-itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0` | Wi-Fi / AWDL coexistence tuning: keeps AirDrop usable while normal Wi-Fi stays on channel 149 |
 | `-itllog` | itlwm debug logging (can stay for troubleshooting) |
 

@@ -27,7 +27,7 @@ This branch (`main`) **supports macOS 15 Sequoia and macOS 26 Tahoe only**, and 
 - **BTLEAdvFixup 0.9.15**: companion BLE advertising / IRK fix (AirDrop discovery, Instant Hotspot, etc.).
 - Current boot-args (already in config):
   - `-btleadv -btleadvnodupfilter -btleadvlocalkeys -btleadvirklist`
-  - `-itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3`
+  - `-itlawdlamsdurx -itlawdlamsdutx`
   - `-itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0` (AWDL / normal Wi-Fi coexistence tuning: normal Wi-Fi stays on channel 149 while AirDrop stays enabled)
   - `itlwm_he=1` (AX200 Wi-Fi 6 HE mode)
 - **Before updating macOS**: per the upstream README, boot once without `-btleadv` and its other `-btleadv*` flags, otherwise an incremental update may fail.

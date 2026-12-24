@@ -27,7 +27,7 @@
 - **BTLEAdvFixup 0.9.15**：与 ForbiddenItlwm 配套的蓝牙 LE 广播 / IRK 修复（AirDrop 发现、Instant Hotspot 等）。
 - 当前 boot-args（config 已带）：
   - `-btleadv -btleadvnodupfilter -btleadvlocalkeys -btleadvirklist`
-  - `-itlawdlamsdurx -itlawdlamsdutx -itlwmwpa3`
+  - `-itlawdlamsdurx -itlawdlamsdutx`
   - `-itlawdlnocoexmulti -itlawdlnollw -itlawdlnortgshare -itlawdlnosearch6 itlawdlsched=0`（AWDL 与普通 Wi-Fi 共存调优：普通 Wi-Fi 保持信道 149，AirDrop 保持可用）
   - `itlwm_he=1`（AX200 Wi-Fi 6 HE 模式）
 - **升级 macOS 前**：按上游 README 警告，先在不带 `-btleadv` 及其它 `-btleadv*` 参数的情况下启动一次，否则增量更新可能失败。
