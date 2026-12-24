@@ -424,7 +424,7 @@
 				<key>BundlePath</key>
 				<string>BTLEAdvFixup-Tahoe.kext</string>
 				<key>Comment</key>
-				<string>BTLEAdvFixup 0.9.14 (Tahoe)</string>
+				<string>BTLEAdvFixup 0.9.15 (Tahoe)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -442,7 +442,7 @@
 				<key>BundlePath</key>
 				<string>BTLEAdvFixup-Sequoia.kext</string>
 				<key>Comment</key>
-				<string>BTLEAdvFixup 0.9.14 (Sequoia)</string>
+				<string>BTLEAdvFixup 0.9.15 (Sequoia)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -460,7 +460,7 @@
 				<key>BundlePath</key>
 				<string>ForbiddenItlwm-Tahoe.kext</string>
 				<key>Comment</key>
-				<string>ForbiddenItlwm 0.8.0-alpha.1 (Tahoe)</string>
+				<string>ForbiddenItlwm 0.8.0-alpha.2 (Tahoe)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -478,7 +478,7 @@
 				<key>BundlePath</key>
 				<string>ForbiddenItlwm-Sequoia.kext</string>
 				<key>Comment</key>
-				<string>ForbiddenItlwm 0.8.0-alpha.1 (Sequoia)</string>
+				<string>ForbiddenItlwm 0.8.0-alpha.2 (Sequoia)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
