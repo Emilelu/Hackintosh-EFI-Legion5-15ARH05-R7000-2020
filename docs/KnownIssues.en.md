@@ -52,4 +52,4 @@ Bluetooth HID devices (mice, keyboards, etc.) pair but never connect. Solved by 
 >
 > ⚠️ The Bluetooth trio is a **third-party fork** — do not replace it with the official build; see [Kexts.en.md](./Kexts.en.md#kexts-that-must-not-follow-official-updates).
 >
-> Note: on Ventura 13.7.8 and Sonoma 14.4+, `BTLEAdvFixup` (0.9.15) takes over from `IntelBTPatcher`. Both hook the same function, so `IntelBTPatcher` is capped at MaxKernel 21.99.99 and never loads together with `BTLEAdvFixup`; `IntelBluetoothFirmware` and the fixed `BlueToolFixup` are still required, together with `-btleadv`.
+> Note: on Ventura 13.7.8, Sonoma 14.4+, Sequoia 15.2+ and Tahoe, `BTLEAdvFixup` (0.9.15) takes over from `IntelBTPatcher`. Both hook the same function, so `IntelBTPatcher` is capped at MaxKernel 21.99.99 and never loads together with `BTLEAdvFixup`; `IntelBluetoothFirmware` and the fixed `BlueToolFixup` are still required, together with `-btleadv`.

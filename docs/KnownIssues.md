@@ -52,4 +52,4 @@ Tahoe 上 Finder、右键菜单、打开应用卡顿的常见主因是 Spotlight
 >
 > ⚠️ 蓝牙三件套为**第三方 fork**，请勿替换为官方版本，详见 [Kexts.md](./Kexts.md#不能跟随官方更新的-kext)。
 >
-> 说明：Ventura 13.7.8 与 Sonoma 14.4+ 改用 `BTLEAdvFixup`（0.9.15）接管 `IntelBTPatcher` 的职责。两者 hook 同一函数，`IntelBTPatcher` 的 MaxKernel 已限制为 21.99.99，不会与 `BTLEAdvFixup` 同时加载；`IntelBluetoothFirmware` 与修复版 `BlueToolFixup` 仍需保留，并添加 `-btleadv`。
+> 说明：Ventura 13.7.8、Sonoma 14.4+、Sequoia 15.2+ 与 Tahoe 改用 `BTLEAdvFixup`（0.9.15）接管 `IntelBTPatcher` 的职责。两者 hook 同一函数，`IntelBTPatcher` 的 MaxKernel 已限制为 21.99.99，不会与 `BTLEAdvFixup` 同时加载；`IntelBluetoothFirmware` 与修复版 `BlueToolFixup` 仍需保留，并添加 `-btleadv`。

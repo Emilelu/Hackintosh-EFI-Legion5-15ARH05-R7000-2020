@@ -19,10 +19,10 @@
 | Audio | `AppleALC` | 1.9.9 | Codec driver (`alcid=101`) |
 | | `SimpleHDA` | 1.0.1 | by laobamac, restores AppleHDA removed in Tahoe (MinKernel 25.0.0) |
 | Ethernet | `RealtekRTL8111` | 3.0.0 | Realtek NIC driver |
-| Wi-Fi | `AirportItlwm` (7 builds) | 2.3.0 / 2.4.0 | Matched per macOS version: ≤ Sonoma 14.3 is official 2.3.0, Sequoia/Tahoe are [laobamac](https://github.com/laobamac/itlwm/releases) 2.4.0 — see [Compatibility.en.md](./Compatibility.en.md#wi-fi-driver-matrix) |
-| | `ForbiddenItlwm` (Ventura / Sonoma) | 0.8.0-alpha.2 | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm): Intel AX200 Wi-Fi + AWDL / AirDrop for Ventura 13.7.8 and Sonoma 14.4+ |
-| | `BTLEAdvFixup` (Ventura / Sonoma) | 0.9.15 | Bluetooth LE advertising / IRK fix shipped with ForbiddenItlwm (`-btleadv`); replaces `IntelBTPatcher` on Ventura 13.7.8 and Sonoma 14.4+ |
-| Bluetooth | `IntelBluetoothFirmware` / `IntelBTPatcher` | 2.5.2 | Intel Bluetooth firmware & patcher (**emulatorchen fork**, do not use the official build); `IntelBTPatcher` only up to Monterey (MaxKernel 21.99.99), taken over by `BTLEAdvFixup` on Ventura 13.7.8 / Sonoma 14.4+ |
+| Wi-Fi | `AirportItlwm` (5 builds) | 2.3.0 | Matched per macOS version: Mojave – Sonoma 14.3 (official 2.3.0), see [Compatibility.en.md](./Compatibility.en.md#wi-fi-driver-matrix) |
+| | `ForbiddenItlwm` (Ventura / Sonoma / Sequoia / Tahoe) | 0.8.0-alpha.2 | [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm): Intel AX200 Wi-Fi + AWDL / AirDrop for Ventura 13.7.8, Sonoma 14.4+, Sequoia 15.2+ and Tahoe |
+| | `BTLEAdvFixup` (Ventura / Sonoma / Sequoia / Tahoe) | 0.9.15 | Bluetooth LE advertising / IRK fix shipped with ForbiddenItlwm (`-btleadv`); replaces `IntelBTPatcher` on Ventura 13.7.8 / Sonoma 14.4+ / Sequoia 15.2+ / Tahoe |
+| Bluetooth | `IntelBluetoothFirmware` / `IntelBTPatcher` | 2.5.2 | Intel Bluetooth firmware & patcher (**emulatorchen fork**, do not use the official build); `IntelBTPatcher` only up to Monterey (MaxKernel 21.99.99), taken over by `BTLEAdvFixup` on Ventura 13.7.8 / Sonoma 14.4+ / Sequoia 15.2+ / Tahoe |
 | | `IntelBluetoothInjector` | 2.5.2 | ≤ Big Sur (MaxKernel 20.99.99) |
 | | `BlueToolFixup` (fixed build) | 2.7.3 | Monterey+, includes the AirPods no-sound fix ⚠️ do not update, see below |
 | USB | `AMDXHCIPreflight` | 3.1.1 | self-developed Renoir (1022:1639) xHCI pre-initialisation handed to the Apple driver ([Emilelu/amdxhci-preflight](https://github.com/Emilelu/amdxhci-preflight), MinKernel 19.0.0) |
@@ -57,12 +57,12 @@ These kexts are modified builds, third-party forks or local custom products. **U
 
 All other kexts can follow official updates. Findings:
 
-- **Already latest**: ForgedInvariant 1.5.0, YogaSMC 1.5.3, ECEnabler 1.0.6, Innie 1.3.1, SMCProcessorAMD 1.0.1, SimpleHDA 1.0.1, HoRNDIS 9.2 (upstream dead long ago), RealtekRTL8111 3.0.4, AirportItlwm ≤ Sonoma 14.3 (= itlwm official v2.3.0, the latest release), Sequoia/Tahoe (= laobamac 2.4.0), and ForbiddenItlwm 0.8.0-alpha.2 / BTLEAdvFixup 0.9.15 (retropineaple's latest release).
+- **Already latest**: ForgedInvariant 1.5.0, YogaSMC 1.5.3, ECEnabler 1.0.6, Innie 1.3.1, SMCProcessorAMD 1.0.1, SimpleHDA 1.0.1, HoRNDIS 9.2 (upstream dead long ago), RealtekRTL8111 3.0.4, AirportItlwm ≤ Sonoma 14.3 (= itlwm official v2.3.0, the latest release), and ForbiddenItlwm 0.8.0-alpha.2 / BTLEAdvFixup 0.9.15 (retropineaple's latest release).
 - **Local is ahead of the official release** (CI builds, no downgrade needed): Lilu 1.7.3 (official 1.7.2; dortania CI is also 1.7.3), NootedRed 0.9.0 (official 0.8.10), RestrictEvents 1.1.7 (official 1.1.6), BrightnessKeys 1.0.4 (official 1.0.3), NVMeFix 1.1.4 (official 1.1.3), VoodooPS2Controller 2.3.8.
 - **Updated this round**: VirtualSMC family 1.3.8 → **1.3.9** (dortania CI b5c62c2); in 2026-11 AppleALC 1.9.8 → **1.9.9** and SimpleHDA 1.0.0 → **1.0.1**, and VoodooI2C (incl. VoodooGPIO) / VoodooI2CHID / ForgedInvariant / Lilu were switched to the builds verified on the machine (version numbers unchanged).
 - **OpenCore itself**: updated to **1.0.9 dev** (dortania 78d5ff8, 2026-10-23), replacing `BOOTx64.efi`, `OpenCore.efi`, `OpenRuntime.efi`, `OpenCanopy.efi`, `ResetNvramEntry.efi`; `HfsPlus.efi` stays at the OcBinaryData version. Both configs pass ocvalidate (1.0.9) — since 1.0.9 every Drivers entry requires the `HideVerbose` key, which has been added.
 
-Update method: download from each official repository release and replace the whole `EFI/OC/Kexts/<name>.kext` directory; the config needs no change (BundlePath unchanged; if the version changes, update the Comment version stamp too). Special channels: Bluetooth follows the [emulatorchen fork](https://github.com/emulatorchen/IntelBluetoothFirmware), Sequoia/Tahoe Wi-Fi follows [laobamac/itlwm](https://github.com/laobamac/itlwm/releases), Ventura / Sonoma 14.4+ Wi-Fi and BTLEAdvFixup follow [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm), NootedRed follows ChefKiss CI.
+Update method: download from each official repository release and replace the whole `EFI/OC/Kexts/<name>.kext` directory; the config needs no change (BundlePath unchanged; if the version changes, update the Comment version stamp too). Special channels: Bluetooth follows the [emulatorchen fork](https://github.com/emulatorchen/IntelBluetoothFirmware), Ventura / Sonoma 14.4+ / Sequoia / Tahoe Wi-Fi and BTLEAdvFixup follow [retropineaple/ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm), NootedRed follows ChefKiss CI.
 
 ## PC611Probe / PC611ProbeLegacy (factory PC611 MSI-X fix, enabled by default)
 

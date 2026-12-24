@@ -81,7 +81,7 @@ The factory SK hynix PC611 (`1C5C:1639`, HFS512GD9TNI-L2A0B) is not in macOS's n
 | `alcid=101` | Audio layout-id injection |
 | `-btlfxa2dpcheck` | Fixes Intel Bluetooth + AirPods no sound (Monterey+) |
 | `itlwm_he=1` | Enables Wi-Fi 6 (HE) mode for the Intel AX200 |
-| `-btleadv` | ForbiddenItlwm / BTLEAdvFixup: AirDrop and Bluetooth LE advertising (Ventura / Sonoma 14.4+; BTLEAdvFixup takes over from IntelBTPatcher, keep the fixed BlueToolFixup) |
+| `-btleadv` | ForbiddenItlwm / BTLEAdvFixup: AirDrop and Bluetooth LE advertising (Ventura / Sonoma 14.4+ / Sequoia 15.2+ / Tahoe; BTLEAdvFixup takes over from IntelBTPatcher, keep the fixed BlueToolFixup) |
 
 The two configs' boot-args differ only by `itlwm_he=1`, `-btleadv` and `ipc_control_port_options=0` (useless on older versions, hence omitted); everything else is identical.
 
@@ -110,8 +110,8 @@ Below is the test machine (R7000 2020, 4800H + GTX 1650 + swapped LQ156T1JW05); 
 
 | Item | Source |
 |:---|:---|
-| AirportItlwm Sequoia / Tahoe 2.4.0 builds (the official itlwm releases stop at Sonoma) | <https://github.com/laobamac/itlwm/releases> |
-| ForbiddenItlwm 0.8.0-alpha.2 / BTLEAdvFixup 0.9.15 (Wi-Fi + AWDL / AirDrop and Bluetooth LE advertising for Ventura 13.7.8 and Sonoma 14.4+) | <https://github.com/retropineaple/ForbiddenItlwm> |
+| AirportItlwm 2.3.0 builds (official itlwm, Mojave – Sonoma 14.3) | <https://github.com/OpenIntelWireless/itlwm/releases> |
+| ForbiddenItlwm 0.8.0-alpha.2 / BTLEAdvFixup 0.9.15 (Wi-Fi + AWDL / AirDrop and Bluetooth LE advertising for Ventura 13.7.8, Sonoma 14.4+, Sequoia 15.2+ and Tahoe) | <https://github.com/retropineaple/ForbiddenItlwm> |
 | SimpleHDA: restores AppleHDA removed in Tahoe (laobamac) | <https://github.com/laobamac/SimpleHDA> |
 | PC611Probe: SK hynix PC611 NVMe MSI-X compatibility fix (self-developed) | <https://github.com/Emilelu/PC611Probe> |
 | AMDXHCIPreflight: Renoir xHCI pre-initialisation (self-developed) | <https://github.com/Emilelu/amdxhci-preflight> |

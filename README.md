@@ -81,7 +81,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | `alcid=101` | 声卡 layout-id 注入 |
 | `-btlfxa2dpcheck` | 修复 Intel 蓝牙 + AirPods 无声（Monterey+ 生效） |
 | `itlwm_he=1` | Intel AX200 启用 Wi-Fi 6（HE）模式 |
-| `-btleadv` | ForbiddenItlwm / BTLEAdvFixup：AirDrop 与蓝牙 LE 广播（Ventura / Sonoma 14.4+；BTLEAdvFixup 取代 IntelBTPatcher，需配合修复版 BlueToolFixup） |
+| `-btleadv` | ForbiddenItlwm / BTLEAdvFixup：AirDrop 与蓝牙 LE 广播（Ventura / Sonoma 14.4+ / Sequoia 15.2+ / Tahoe；BTLEAdvFixup 取代 IntelBTPatcher，需配合修复版 BlueToolFixup） |
 
 两份 config 的 boot-args 仅差 `itlwm_he=1`、`-btleadv` 与 `ipc_control_port_options=0`（低版本用不到，已省略），其余完全相同。
 
@@ -110,8 +110,8 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 
 | 项 | 出处 |
 |:---|:---|
-| AirportItlwm Sequoia / Tahoe 2.4.0 构建（官方 itlwm release 仅到 Sonoma） | <https://github.com/laobamac/itlwm/releases> |
-| ForbiddenItlwm 0.8.0-alpha.2 / BTLEAdvFixup 0.9.15（Ventura 13.7.8、Sonoma 14.4+ 的 Wi-Fi + AWDL / AirDrop 与蓝牙 LE 广播） | <https://github.com/retropineaple/ForbiddenItlwm> |
+| AirportItlwm 2.3.0 构建（官方 itlwm，Mojave ～ Sonoma 14.3） | <https://github.com/OpenIntelWireless/itlwm/releases> |
+| ForbiddenItlwm 0.8.0-alpha.2 / BTLEAdvFixup 0.9.15（Ventura 13.7.8、Sonoma 14.4+、Sequoia 15.2+、Tahoe 的 Wi-Fi + AWDL / AirDrop 与蓝牙 LE 广播） | <https://github.com/retropineaple/ForbiddenItlwm> |
 | SimpleHDA：恢复 Tahoe 移除的 AppleHDA（laobamac） | <https://github.com/laobamac/SimpleHDA> |
 | PC611Probe：SK hynix PC611 NVMe MSI-X 兼容修复（自研） | <https://github.com/Emilelu/PC611Probe> |
 | AMDXHCIPreflight：Renoir xHCI 预初始化（自研） | <https://github.com/Emilelu/amdxhci-preflight> |
