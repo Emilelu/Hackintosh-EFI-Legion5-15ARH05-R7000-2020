@@ -16,7 +16,7 @@ OpenCore has **no** "remember the last boot" switch; what you can do is set a de
 - Default entry: highlight the volume in the picker and press `Ctrl+Enter` (`Misc → Security → AllowSetDefault = true`), or switch it later in System Settings → Startup Disk;
 - Timeout: `Misc → Boot → Timeout = 5` (boots the default entry after 5 idle seconds); set it back to `0` for an unlimited wait;
 - Scan range: this branch uses `Misc → Security → ScanPolicy = 0`, which does not restrict filesystems or device types, so Windows / Linux entries appear too (`OpenLinuxBoot.efi` and `btrfs_x64.efi` are included); to hide NTFS set `33494787` (APFS / HFS / ESP / EXT, no NTFS); if a USB stick does not appear, check whether the ESP bit `0x400` is missing;
-- Boot UI: OpenCanopy (`PickerMode = External`, `PickerAttributes = 17`), `HideAuxiliary = false`, `PollAppleHotKeys = true`, `LauncherOption = Short`.
+- Boot UI: OpenCanopy (`PickerMode = External`, `PickerAttributes = 17`), `HideAuxiliary = false`, `PollAppleHotKeys = true`, `LauncherOption = Disabled` (`RequestBootVarRouting = true` keeps the Ctrl+Enter default in OpenCore's own `OCBt` NVRAM namespace so macOS is the default without touching the firmware BootOrder or moving OpenCore's UEFI entry to first).
 
 ## Essential community scripts
 

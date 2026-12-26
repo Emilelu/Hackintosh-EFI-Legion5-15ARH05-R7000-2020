@@ -16,7 +16,7 @@ OpenCore **没有**「记住上次启动」的开关，能做的只有「设定�
 - 默认项：在选择器里高亮目标盘后按 `Ctrl+Enter`（`Misc → Security → AllowSetDefault = true`），或进 macOS 后在「系统设置 → 启动磁盘」里切换；
 - 超时：`Misc → Boot → Timeout = 5`（5 秒无操作自动进默认项）；想恢复无限等待改回 `0`；
 - 扫描范围：本分支 `Misc → Security → ScanPolicy = 0`，不限制文件系统与设备类型，Windows / Linux 都会出现在菜单（已内置 `OpenLinuxBoot.efi` 与 `btrfs_x64.efi`）；若想隐藏 NTFS 可改为 `33494787`（APFS / HFS / ESP / EXT，不含 NTFS）；插 U 盘看不到引导项时检查 ESP 位 `0x400`；
-- 引导界面：OpenCanopy（`PickerMode = External`，`PickerAttributes = 17`），`HideAuxiliary = false`，`PollAppleHotKeys = true`，`LauncherOption = Short`。
+- 引导界面：OpenCanopy（`PickerMode = External`，`PickerAttributes = 17`），`HideAuxiliary = false`，`PollAppleHotKeys = true`，`LauncherOption = Disabled`（`RequestBootVarRouting = true` 让 Ctrl+Enter 的默认项存在 OpenCore 自己的 `OCBt` NVRAM 命名空间，默认启动 macOS，同时不修改固件 BootOrder、不会把 OpenCore 的 UEFI 启动项顶到第一位）。
 
 ## 常用脚本
 
