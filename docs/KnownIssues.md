@@ -69,3 +69,4 @@ Tahoe 上 Finder、右键菜单、打开应用卡顿的常见主因是 Spotlight
 - **不要添加 `nvfbhotplugpoll`**：会导致 WindowServer 每 2 秒重设模式，内屏黑屏。
 - **睡眠 / 唤醒**：已验证 S3 方案（`SSDT-USBW.aml` + `USBWakeFixup.kext` + `acpi-wake-type`），见 [Sleep.md](./Sleep.md)。插着 Redmi K60 时约 10 秒会被 USB 唤醒（拔掉后稳定）。
 - **驱动与 EFI 分离**：NVIDIA kext 装在 `/Library/Extensions`，升级驱动后需重建 AuxKC 并重启；`nvrmfb_vram_sysmem=6` 由 macOS 侧 LaunchDaemon `com.emilelu.nvaccel-wait.plist` 设置（不在本仓库内）。
+- **偶发：开机后外屏（有时内屏）只剩光标**：WindowServer 重配显示管线时，NVRMFB 的 BAR1 预算看似仍有空间，但 RM 的 BAR1 映射表返回 `NV_ERR_NO_MEMORY`（`dmaAllocMapping_GM107: can't alloc VA space for mapping`）；旧驱动只在预算超限时才走 mode 6 GPU-VA 分配，导致 `mapMemory(KERNEL)` 被拒、`Fallback GPU Display Pipe transaction submission failed`，屏幕只剩硬件光标。驱动分支 `feat/r7000-vram-mode6` commit [`ab97d4c`](https://github.com/Emilelu/nvidia-macos-driver/commit/ab97d4c769101ede1375179ae7fb40109ba7369c) 已修复（常规分配/映射失败路径也会回退 mode 6 GPU-VA）。重启可临时恢复；安装该提交构建的 NVRMFB 后不再出现。
