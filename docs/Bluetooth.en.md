@@ -4,27 +4,30 @@
 
 > Language: English (this page) | [中文](./Bluetooth.md)
 
-**Status: procedure implemented in a local script; the reconnect on macOS has not been verified on hardware yet (2026-12-23).** This repository contains no real pairing keys and no script that embeds them.
+**Status: verified on hardware with macOS 26.7.4 (2026-12-26): AirPods Pro 2, OPPO Enco Free2 (Classic Bluetooth) and BT5.0 (BLE keyboard) all reconnect using the keys exported from Windows.** This repository contains no real pairing keys and no script that embeds them.
 
 ## How it works
 
 When a Bluetooth device pairs with a host, both sides derive a 128-bit LinkKey (for BLE, a set of keys such as LTK/IRK). The device keeps one key for one host address. Windows and macOS each create their own key when paired separately, so switching systems normally forces a re-pair. Make both systems use the **same Windows key** and the device reconnects without pairing again:
 
 - Windows keeps the keys under `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys\<adapter MAC>`. Only SYSTEM can read it, so export it by running reg as SYSTEM through Sysinternals PsExec.
-- On macOS 12+ the keys live in the **System keychain**: Classic Bluetooth is a generic password with `service = MobileBluetooth` and `account = <device MAC>`; BLE uses `service = BluetoothLE` with `account = "Random <MAC>"` or `"Public <MAC>"`. macOS 11 and older kept LinkKeys in `/private/var/root/Library/Preferences/com.apple.bluetoothd.plist` (`LinkKeys`), which this page does not cover.
-- The password of either item is an XML plist. Write it with `security add-generic-password`, pass `-T /usr/sbin/bluetoothd` (optionally also `/usr/libexec/bluetoothuserd`), and write only to `System.keychain`.
+- On macOS 12+ the keys live in the **System keychain**: Classic Bluetooth is a generic password with `service = MobileBluetooth` and `account = <device MAC>`; BLE uses `service = BluetoothLE` with `account = "Random <MAC>"` or `"Public <MAC>"`, and the item's label (the `0x00000007` attribute in `security dump-keychain`) must be the device **UUID** from the macOS pairing database. macOS 11 and older kept LinkKeys in `/private/var/root/Library/Preferences/com.apple.bluetoothd.plist` (`LinkKeys`), which this page does not cover.
+- BLE has a second piece of state: the macOS LE pairing database `/Library/Bluetooth/com.apple.MobileBluetooth.ledevices.paired.db` (SQLite, table `PairedDevices`). Its `Uuid`, `Name`, `Address` and `ResolvedAddress` must line up with the keychain item. **A BLE device may rotate its random address when re-paired**: take the address from the latest (Windows) pairing and update both the keychain account and `PairedDevices.Address/ResolvedAddress`; otherwise macOS keeps connecting to the old address.
+- The password of either keychain item is an XML plist. Write it with `security add-generic-password`, pass `-T /usr/sbin/bluetoothd` (optionally also `/usr/libexec/bluetoothuserd`), and write only to `System.keychain`.
 
 ## Devices exported for this machine (2026-12-23)
 
-The three devices currently paired in Windows (adapter: the built-in Intel AX200; both systems use the same Bluetooth address):
+The three devices paired in Windows (adapter: the built-in Intel AX200; both systems use the same Bluetooth address):
 
 | Device | Type | macOS item |
 |---|---|---|
 | AirPods Pro 2 | Classic BR/EDR | `MobileBluetooth` / `<device MAC>` |
 | OPPO Enco Free2 | Classic BR/EDR | `MobileBluetooth` / `<device MAC>` |
-| BT5.0 | BLE (Windows `AddressType=1`, Random) | `BluetoothLE` / `Random <device MAC>` |
+| BT5.0 (BLE keyboard) | BLE (Windows `AddressType=1`, Random) | `BluetoothLE` / `Random <MAC>`, label = `<PairedDevices.Uuid>` |
 
-Windows `Keys`/`Devices` also retains old entries from around May 2026 (iPhone, iPad Pro, Xbox controllers). They are not among the current three and were not exported. The pairing keys exist only in the local `D:\bt-windows-to-macos-import.command` (explained by `D:\bt-windows-to-macos-import.txt`); **never commit it back to the repository**.
+Windows `Keys`/`Devices` also retains old entries from around May 2026 (iPhone, iPad Pro, Xbox controllers). They are not among the current three and were not exported. Pairing keys exist only in the local key script (e.g. `D:\bt-windows-to-macos-import.command`, explained by the matching `.txt`); **never commit it back to the repository**.
+
+> A BLE device can end up with different random addresses after pairing on macOS and Windows (that is what happened to `BT5.0`: its old macOS record and the new Windows export had different addresses). Use the address from the latest Windows pairing and sync both `PairedDevices` and the keychain as shown below.
 
 ## Windows side: export as SYSTEM
 
@@ -32,11 +35,15 @@ Windows `Keys`/`Devices` also retains old entries from around May 2026 (iPhone, 
 PsExec64.exe -s -accepteula reg.exe export `
   "HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys" `
   "D:\BTHPORT-Keys.reg" /y
+# Optional: export the device table/names for cross-checking
+PsExec64.exe -s -accepteula reg.exe export `
+  "HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices" `
+  "D:\BTHPORT-Devices.reg" /y
 ```
 
 A Classic device's LinkKey is the 16-byte REG_BINARY value named after the device MAC directly under the adapter key. A BLE device is a subkey named after the device MAC containing `LTK`, `KeyLength`, `ERand`, `EDIV`, `IRK`, `Address` and `AddressType`. `AddressType=0` is Public, `1` is Random. The export contains private keys — do not upload it.
 
-## macOS side: keychain formats
+## macOS side: keychain and pairing database formats
 
 ### 1) Classic Bluetooth → `MobileBluetooth`
 
@@ -54,7 +61,7 @@ Password XML (`LinkKey` is the 16-byte key as uppercase hex separated by `-`, sa
 </plist>
 ```
 
-The script uses `UnAuthenticated` for both headsets; if authentication fails, try `Authenticated` (untested on this machine).
+The local script uses `UnAuthenticated` for both headsets and they reconnect on hardware; if a device fails authentication, try `Authenticated`.
 
 ### 2) BLE → `BluetoothLE`
 
@@ -69,35 +76,81 @@ The password XML has two dictionaries, `Local Encryption` and `Remote Encryption
 | `Remote IRK` | `IRK` | 16 bytes, **reversed** |
 | `Local Encryption` → `Long-term Key` etc. | `LTK` / `KeyLength` | same as Remote, plus `Long-term Key Type = 03` |
 
-The keychain account for BT5.0 is `Random <device MAC>` (from Windows `AddressType=1` and the little-endian `Address` converted back to its 6 MAC bytes). Real addresses stay only in the local script/export; this repository uses placeholders.
+For the BT5.0 keyboard the keychain item must also satisfy:
 
-## Import command and script
+- `service = BluetoothLE`
+- `account = "Random <MAC>"` (Windows `AddressType=1`; use `Public <MAC>` when `AddressType=0`)
+- **label (`0x00000007`) = the device's `Uuid` in macOS `PairedDevices`**.
+  Without `-l`, `security add-generic-password` defaults the label to the service name (`BluetoothLE`); `bluetoothd` then does not count the item as a paired LE device (the log `Found N paired LE devices in local keychain` omits it) and the device behaves as if its pairing is gone.
+- `-T /usr/sbin/bluetoothd -T /usr/libexec/bluetoothuserd`, and only `/Library/Keychains/System.keychain`.
 
-The runnable macOS script is already generated locally (it embeds the keys, so it is not in the repository):
+Real addresses and UUIDs stay only in local scripts/exports; this repository uses placeholders.
+
+## Import commands and script
+
+The runnable macOS script is generated locally (it embeds keys, so it is not in the repository):
 
 ```sh
 sudo sh "/Volumes/<mount name of the D partition>/bt-windows-to-macos-import.command"
 # dry run: --dry-run; classic two headsets only: --classic-only; do not restart Bluetooth: --no-reload
 ```
 
-What the script does: `plutil -lint` the three XML payloads → back up `/Library/Keychains/System.keychain` to `/var/root/bt-import-backup-<timestamp>/` → `security add-generic-password -U -a <device MAC> -s <service> -w "$XML" -T /usr/sbin/bluetoothd -T /usr/libexec/bluetoothuserd /Library/Keychains/System.keychain` → read back the item to confirm → `killall bluetoothd bluetoothuserd` to reload. Then check System Settings → Bluetooth; if the device still holds an older pairing record, remove (“Forget”) it and toggle Bluetooth; if it still fails, reboot macOS once.
+What the script does (Classic): `plutil -lint` the XML → back up `/Library/Keychains/System.keychain` to `/var/root/bt-import-backup-<timestamp>/` → delete the old item with the same account and run `security add-generic-password -a <device MAC> -s MobileBluetooth -w "$XML" -T /usr/sbin/bluetoothd -T /usr/libexec/bluetoothuserd /Library/Keychains/System.keychain` → read back to confirm → `killall bluetoothd bluetoothuserd` to reload.
 
-Equivalent manual command:
+For a BLE device two extra things are required:
 
 ```sh
-security add-generic-password -U -a "<device MAC>" -s "MobileBluetooth" \
-  -w "$(cat classic.xml)" -T /usr/sbin/bluetoothd -T /usr/libexec/bluetoothuserd \
-  /Library/Keychains/System.keychain
+KC=/Library/Keychains/System.keychain
+DB=/Library/Bluetooth/com.apple.MobileBluetooth.ledevices.paired.db
+UUID='<PairedDevices.Uuid>'
+MAC='<6 bytes from the Windows Address, little-endian reversed, e.g. AA:BB:CC:DD:EE:FF>'
+ACCT="Random $MAC"                      # use "Public $MAC" when AddressType=0
+
+# 0) Back up keychain and LE pairing database first
+BK="/var/root/bt-import-backup-$(date +%Y%m%d-%H%M%S)"; sudo mkdir -p "$BK"
+sudo cp -pL "$KC" "$BK/"
+sudo cp -p "$DB"* "$BK/"
+
+# 1) Point the macOS pairing DB at the latest Windows address
+sudo sqlite3 "$DB" "UPDATE PairedDevices SET Address='$ACCT', ResolvedAddress='$ACCT' WHERE Uuid='$UUID';"
+sudo sqlite3 -header -column "$DB" "SELECT Uuid,Name,Address,ResolvedAddress FROM PairedDevices WHERE Uuid='$UUID';"
+
+# 2) Recreate the BLE keychain item (label must be the device UUID)
+sudo security delete-generic-password -a "$ACCT" -s BluetoothLE "$KC" 2>/dev/null || true
+sudo security add-generic-password -a "$ACCT" -s BluetoothLE -l "$UUID" \
+  -w "$(cat ble-device.xml)" -T /usr/sbin/bluetoothd -T /usr/libexec/bluetoothuserd "$KC"
+
+# 3) Reload the Bluetooth daemons
+sudo killall bluetoothd bluetoothuserd
 ```
+
+Manual equivalent for Classic Bluetooth (also delete first, then add):
+
+```sh
+sudo security delete-generic-password -a "<device MAC>" -s MobileBluetooth "$KC" 2>/dev/null || true
+sudo security add-generic-password -a "<device MAC>" -s MobileBluetooth \
+  -w "$(cat classic.xml)" -T /usr/sbin/bluetoothd -T /usr/libexec/bluetoothuserd "$KC"
+```
+
+## Troubleshooting (from the 2026-12-26 BLE keyboard test)
+
+Use `log show --last 5m --style compact --predicate 'process == "bluetoothd"'` and look for:
+
+- `Found N paired LE devices in local keychain` omits the target device → its keychain label (`0x00000007`) is not the device UUID (defaulted to `BluetoothLE`). Delete and recreate with `-l "<PairedDevices.Uuid>"`.
+- `Loading keys from keychain for device address Random <old address>` while the device actually advertises the new Windows-exported address → sync `PairedDevices` and the keychain to the new address as above, then reload `bluetoothd`.
+- `Outgoing LE Connection complete ... status 702` (about 6 s timeout) → the controller is still connecting to an old address where the device is not advertising; compare `system_profiler SPBluetoothDataType` with `PairedDevices`.
+- `LE Link disconnected ... reason 719` about 3 s after connecting → old key, or address/key mismatch; replace with the Windows key and reload `bluetoothd`.
+- If the device does not reconnect automatically after reload: press a key on the keyboard or toggle Bluetooth once; `system_profiler SPBluetoothDataType` should show `Connected` and remain connected after several seconds.
+- To roll back: restore `System.keychain` and `paired.db*` from the backup directory, then `sudo killall bluetoothd bluetoothuserd`.
 
 ## Caveats
 
 - Both systems must use the same Bluetooth adapter MAC (the same AX200 with the same firmware address). Different adapters cannot share keys this way.
 - Keys are credentials: never post them, screenshot them or put them in an issue. The script grants access only to `bluetoothd` / `bluetoothuserd`; it does not use `-A`.
-- BLE addresses change (resolvable private addresses, or after re-pairing). Re-export if BT5.0's Random address changes.
-- `-U` overwrites an existing item with the same account/service: an old macOS key for the same device is replaced by the Windows one.
+- BLE addresses change (resolvable private addresses, or a new random address after re-pairing): use the address from the last pairing (Windows) and sync macOS `PairedDevices` plus the keychain; updating the keychain alone is not enough.
+- Do not rely on `security add-generic-password -U` to update an existing item: changing the ACL of an existing item in a non-interactive session fails with `User interaction is not allowed`. Delete the item first, then add it.
 - This makes macOS use the Windows key. It does not copy drivers or alter `bluetoothd`. It is unrelated to this repository's `BTLEAdvFixup` / `ForbiddenItlwm` / `-btlfxa2dpcheck`.
-- Validation: `bash -n` passes; all three embedded plists parse; bytes were compared item by item with the Windows registry (Classic same order; BLE LTK/ERand same order, IRK reversed, EDIV little-endian). **Real connection is not yet verified.**
+- Validation (2026-12-26): `bash -n` passes, all three embedded plists parse, bytes match the Windows registry (Classic same order; BLE LTK/ERand same order, IRK reversed, EDIV little-endian); **all three devices reconnected on hardware with macOS 26.7.4 and stayed connected**.
 
 ## References
 
