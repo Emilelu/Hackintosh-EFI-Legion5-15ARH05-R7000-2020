@@ -157,7 +157,7 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 
 ### 步骤
 
-1. 启动 macOS，连上 AirPods（确认当前可用）。
+1. 启动 macOS，连上 AirPods（确认**真的已连接并能播放声音**；如果只是运行脚本而 AirPods 没连上，keychain 里可能还是上一次的旧 key，导入 Windows 后仍会报 `BTHUSB` Event 16）。
 2. 在 macOS 的 **Terminal.app** 里运行：
 
    ```sh
@@ -168,12 +168,13 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
    脚本默认只导出 `targets.txt` 里列出的设备（本机只有 AirPods `40:DA:5C:64:C6:33`），所以只会弹 **一次** System keychain 授权：输入登录密码后点“始终允许 / Always Allow”（只点“允许 / Allow”只会放行本次，每个条目都会再弹）。
    要导出其它设备：加 `--all`（经典 + BLE，每个条目各弹一次授权）或 `--device <MAC>`；只想看会选中哪些条目、不读密钥：`--list`。脚本带单实例锁，重复启动不会叠加弹窗。
    成功后生成 `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` 与 `macos-bt-export.json`（导出时间、设备 MAC、key 的 sha256、`reg_sha256`）。
+   > 2026-12-28 实测：确认 AirPods 在 macOS 已连接后重新导出（key 变化），Windows 导入后**未重启**、开关一次蓝牙即回连成功。之前失败是导出时 keychain 里还是 AirPods 已不再使用的旧 key。
 3. 重启进入 Windows，双击 `D:\bt-macos-export\import-macos-bt.cmd`（管理员）。脚本会：
    - 自动在 D: 与所有卷（含无盘符的 Exchange）中找最新的 `bt-macos-export\macos-bt-keys.reg`；
    - 备份当前 `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys` 到 `backup-Keys-<时间>.reg`；
    - 建临时 SYSTEM 计划任务执行 `reg import`（`Keys` 只有 SYSTEM 可写）；
    - 再以 SYSTEM 导出 Keys 回读校验经典设备密钥匹配，写日志 `import-log.txt`。
-4. Windows 会直接使用新密钥，**无需重启**；若 AirPods 未立刻连上，开关一次蓝牙。
+4. Windows 会直接使用新密钥，**无需重启**；若 AirPods 未立刻连上，开关一次蓝牙即可（2026-12-28 实测）。
 
 ### 注意事项
 
@@ -194,7 +195,8 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 
 - Windows 导入脚本已用当前 Keys 备份在 R7000 实机验证：SYSTEM 导入成功、回读校验 `2/2` 匹配，`bthserv` / `BTHPORT` 保持 `RUNNING`（不重启）。
 - macOS 导出脚本已在 HP macOS 26.7.3 用临时 keychain 验证 Classic + BLE 的 plist → `.reg` 转换与字节序。
-- R7000 真实 System keychain 上首次运行需在 Terminal.app 点“始终允许”；最终 AirPods 回连待 macOS 启动后确认。
+- R7000 真实 System keychain 上首次运行需在 Terminal.app 点“始终允许”；2026-12-28 最终实测：在 macOS 确认 AirPods 已连接后重新导出（key 变化）→ Windows 导入（未重启，仅开关一次蓝牙）回连成功。
+- 排错记录（2026-12-27/28）：导出时若 AirPods 并未真正连接 macOS，keychain 里仍是旧 key，Windows 导入后依然报 `BTHUSB` Event 16；重新在 macOS 连好 AirPods 再导出即可（`key_sha256` 会变化）。
 - 旧备份 `恢复蓝牙配对.cmd` 已去掉 `sc stop BTHPORT` / `sc stop bthserv`（2026-12-27）：在 R7000 实测 PsExec 以 SYSTEM 导入 `BTHPORT-Parameters.reg` 成功，Keys 回读 hash 与备份一致（`785E8C99…`），`bthserv` / `BTHPORT` 保持 RUNNING；`SHA256SUMS.txt`、`恢复说明.txt` 与 zip 已同步更新（zip sha256 `5C628EC7…`）。
 
 ## 注意
