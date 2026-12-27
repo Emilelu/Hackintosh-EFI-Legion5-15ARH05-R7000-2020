@@ -176,7 +176,7 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
 
 ### Notes
 
-- **Never run `sc stop BTHPORT`**: `BTHPORT` is a kernel driver (`TYPE: 1 KERNEL_DRIVER`); stopping it leaves it stuck in `STOP_PENDING` (`Win32_SystemDriver` Degraded) and Bluetooth stays broken until reboot. Windows picks up new LinkKeys from `Keys` immediately; no service needs to be stopped. The old backup `恢复蓝牙配对.cmd` still contains `sc stop BTHPORT` and needs a reboot afterwards to recover Bluetooth.
+- **Never run `sc stop BTHPORT`**: `BTHPORT` is a kernel driver (`TYPE: 1 KERNEL_DRIVER`); stopping it leaves it stuck in `STOP_PENDING` (`Win32_SystemDriver` Degraded) and Bluetooth stays broken until reboot. Windows picks up new LinkKeys from `Keys` immediately; no service needs to be stopped. The old backup `恢复蓝牙配对.cmd` used to contain `sc stop BTHPORT`; fixed on 2026-12-27 (both `D:\Windows蓝牙配对备份-20261226` and its zip were updated and no longer stop any service).
 - **`security find-generic-password -w` cannot read from SSH / a non-GUI session**: the System keychain item ACL trusts only `/usr/sbin/bluetoothd`; from a non-GUI session it returns `rc=36` / `User interaction is not allowed`, and `SecKeychainItemSetAccess` fails the same way. `security dump-keychain` (attributes only) is unaffected and can list devices. Run from Terminal.app and click “Always Allow”; later reads of the same item are silent (a prompt returns if macOS recreates the item).
 - The reverse import only overwrites device values present in the `.reg` (the exported Classic + BLE entries); other Windows devices are untouched.
 - If AirPods are still on the old key on macOS (not re-paired), the export matches Windows and importing it is a harmless no-op.
@@ -194,6 +194,7 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
 - The Windows import script was tested on R7000 with the current Keys backup: SYSTEM import succeeded, read-back verification matched `2/2` Classic keys, and `bthserv` / `BTHPORT` stayed `RUNNING` (no reboot).
 - The macOS export script was tested on HP (macOS 26.7.3) with a temporary keychain for Classic + BLE plist → `.reg` conversion and byte order.
 - On the real R7000 System keychain the first run needs “Always Allow” in Terminal.app; final AirPods reconnect still needs confirmation after booting macOS.
+- The old backup `恢复蓝牙配对.cmd` no longer contains `sc stop BTHPORT` / `sc stop bthserv` (fixed 2026-12-27): tested on R7000 — PsExec imported `BTHPORT-Parameters.reg` as SYSTEM, the read-back Keys hash matched the backup (`785E8C99…`), and `bthserv` / `BTHPORT` stayed RUNNING; `SHA256SUMS.txt`, `恢复说明.txt` and the zip were updated (zip sha256 `5C628EC7…`).
 
 ## Caveats
 
