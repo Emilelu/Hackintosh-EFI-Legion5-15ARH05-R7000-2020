@@ -143,6 +143,58 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 - 改完重载后设备未自动回连：按一下键盘按键或重新开关一次蓝牙；`system_profiler SPBluetoothDataType` 显示 `Connected` 且几秒后仍在即正常。
 - 回滚：用备份目录里的 `System.keychain` 与 `paired.db*` 覆盖回原位，再 `sudo killall bluetoothd bluetoothuserd`。
 
+## 反向同步：macOS → Windows（AirPods 被 macOS 重新配对之后）
+
+2026-12-27 现象：把 Windows 导出的密钥导入 macOS 后，AirPods 在 macOS 上能连；但 AirPods 的经典蓝牙绑定按适配器 MAC 只保存一份，macOS / iPhone / iCloud 或 CTKD 流程可能让它与 macOS 重新配对并刷新 LinkKey。此后 macOS keychain 里是新 key，Windows 注册表里还是旧 key，回到 Windows 后 AirPods 认证失败（`BTHUSB` 事件 ID 16：`The mutual authentication ... failed`，设备 `40:DA:5C:64:C6:33`）。这不是导入失败，而是设备端已经换 key，只能反过来把 macOS 当前的 key 写回 Windows。
+
+### 脚本位置
+
+- Windows：`D:\bt-macos-export\`
+  - `export-macos-bt.py` / `export-macos-bt.command`：macOS 导出（读 System keychain → 生成 `.reg`）
+  - `import-macos-bt.ps1` / `import-macos-bt.cmd`：Windows 导入（备份 → SYSTEM `reg import` → 回读校验）
+  - `README.txt`
+- Exchange 卷（exFAT，两边都可读写；macOS 挂载为 `/Volumes/Exchange`）：`bt-macos-export\`，同样一份文件，macOS 直接从 `/Volumes/Exchange/bt-macos-export/` 运行。
+
+### 步骤
+
+1. 启动 macOS，连上 AirPods（确认当前可用）。
+2. 在 macOS 的 **Terminal.app** 里运行：
+
+   ```sh
+   sudo /usr/bin/python3 "/Volumes/Exchange/bt-macos-export/export-macos-bt.py"
+   ```
+
+   或在 Finder 双击 `/Volumes/Exchange/bt-macos-export/export-macos-bt.command`。
+   首次读取 System keychain 会弹出钥匙串授权：输入登录密码并点“始终允许”（Always Allow）。
+   成功后生成 `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` 与 `macos-bt-export.json`（导出时间、设备 MAC、key 的 sha256、`reg_sha256`）。脚本同时导出经典（`MobileBluetooth` LinkKey）与 BLE（`BluetoothLE` LTK/IRK 等）。
+3. 重启进入 Windows，双击 `D:\bt-macos-export\import-macos-bt.cmd`（管理员）。脚本会：
+   - 自动在 D: 与所有卷（含无盘符的 Exchange）中找最新的 `bt-macos-export\macos-bt-keys.reg`；
+   - 备份当前 `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys` 到 `backup-Keys-<时间>.reg`；
+   - 建临时 SYSTEM 计划任务执行 `reg import`（`Keys` 只有 SYSTEM 可写）；
+   - 再以 SYSTEM 导出 Keys 回读校验经典设备密钥匹配，写日志 `import-log.txt`。
+4. Windows 会直接使用新密钥，**无需重启**；若 AirPods 未立刻连上，开关一次蓝牙。
+
+### 注意事项
+
+- **不要 `sc stop BTHPORT`**：`BTHPORT` 是内核驱动（`TYPE: 1 KERNEL_DRIVER`），停它会卡在 `STOP_PENDING`（`Win32_SystemDriver` 变 Degraded），蓝牙直到重启才恢复。Windows 会即时读取 `Keys` 里的新 LinkKey，不用停任何服务。旧备份里的 `恢复蓝牙配对.cmd` 仍含 `sc stop BTHPORT`，跑完需要重启才能恢复蓝牙。
+- **`security find-generic-password -w` 不能在 SSH / 无 GUI 会话里读**：System keychain 条目的 ACL 只信任 `/usr/sbin/bluetoothd`，非 GUI 会话会得到 `rc=36` / `User interaction is not allowed`，`SecKeychainItemSetAccess` 同样失败。`security dump-keychain`（只读属性）不受影响，可用来列设备。务必在 Terminal.app 里运行并点“始终允许”；之后同一 item 读取不再弹窗（若 macOS 重建了 item 会再弹一次）。
+- 反向导入只覆盖 `.reg` 里出现的设备值（当前导出的经典 + BLE 条目），Windows 里其它设备不受影响。
+- 若 macOS 的 AirPods 仍用旧 key（未重新配对），导出内容与 Windows 相同，导入是无害的 no-op。
+- 导出的 `.reg` / `.json` 含密钥或密钥哈希，等同凭据，不要提交仓库或外发。
+- 回滚：用导入前的 `backup-Keys-*.reg` 以 SYSTEM 执行 `reg import`（同样不要停 BTHPORT）。
+
+### 为什么“导进 macOS 总是被覆盖”
+
+- AirPods 对同一主机适配器只保留一份 Classic bond，且很容易因 iPhone / iCloud 连接或 macOS 的 CTKD 被刷新（`wzin/airpods-dualboot` README 也描述了该行为：key 过期 → 设备拒绝 → 回退到失败的重新配对）。
+- 双向同步的正确姿势：**哪边当前能用，就以哪边的 key 为准同步到另一边**。Windows → macOS 用前文流程；macOS 用过（AirPods 被 macOS 刷新）后用本节反向流程。
+- 根治方案是给 Windows 单独用一块蓝牙适配器（USB dongle，不同 MAC），AirPods 对两块适配器各存一份 key，互不覆盖。
+
+### 验证状态（2026-12-27）
+
+- Windows 导入脚本已用当前 Keys 备份在 R7000 实机验证：SYSTEM 导入成功、回读校验 `2/2` 匹配，`bthserv` / `BTHPORT` 保持 `RUNNING`（不重启）。
+- macOS 导出脚本已在 HP macOS 26.7.3 用临时 keychain 验证 Classic + BLE 的 plist → `.reg` 转换与字节序。
+- R7000 真实 System keychain 上首次运行需在 Terminal.app 点“始终允许”；最终 AirPods 回连待 macOS 启动后确认。
+
 ## 注意
 
 - 两个系统的蓝牙适配器 MAC 必须一致（同一块 AX200、同一固件地址）；不同适配器不能这样共用。
