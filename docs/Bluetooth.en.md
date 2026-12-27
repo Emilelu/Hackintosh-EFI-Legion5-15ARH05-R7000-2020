@@ -157,7 +157,7 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
 
 ### Steps
 
-1. Boot macOS, connect AirPods (confirm they work).
+1. Boot macOS, connect AirPods (confirm they are actually connected and can play audio; if AirPods are not connected the keychain may still hold the old key and Windows will keep logging `BTHUSB` Event 16).
 2. In macOS **Terminal.app** run:
 
    ```sh
@@ -168,12 +168,13 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
    By default the script exports only the devices listed in `targets.txt` (here just AirPods `40:DA:5C:64:C6:33`), so it triggers **one** System-keychain prompt: enter the login password and click “Always Allow” (clicking only “Allow” permits that single call and prompts again for every other item).
    Use `--all` to export every Classic + BLE item (one prompt per item) or `--device <MAC>`; `--list` shows the selection without reading secrets. A single-instance lock prevents overlapping prompt storms.
    On success it writes `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` and `macos-bt-export.json` (export time, device MACs, key sha256, `reg_sha256`).
+   > Verified 2026-12-28: after confirming AirPods were connected on macOS and re-exporting (the key changed), the Windows import worked **without a reboot** — toggling Bluetooth once was enough. The earlier failure was because the exported keychain key was stale (no longer held by AirPods).
 3. Boot Windows and double-click `D:\bt-macos-export\import-macos-bt.cmd` (as Administrator). It will:
    - find the newest `bt-macos-export\macos-bt-keys.reg` on D: and across all volumes (including the drive-letter-less Exchange volume);
    - back up the current `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys` to `backup-Keys-<time>.reg`;
    - run `reg import` via a temporary SYSTEM scheduled task (`Keys` is writable only by SYSTEM);
    - export Keys as SYSTEM again to verify the Classic device keys match, writing `import-log.txt`.
-4. Windows uses the new keys immediately — **no reboot needed**; if AirPods do not connect at once, toggle Bluetooth off and on.
+4. Windows uses the new keys immediately — **no reboot needed**; if AirPods do not connect at once, toggle Bluetooth off and on (verified 2026-12-28).
 
 ### Notes
 
@@ -194,7 +195,8 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
 
 - The Windows import script was tested on R7000 with the current Keys backup: SYSTEM import succeeded, read-back verification matched `2/2` Classic keys, and `bthserv` / `BTHPORT` stayed `RUNNING` (no reboot).
 - The macOS export script was tested on HP (macOS 26.7.3) with a temporary keychain for Classic + BLE plist → `.reg` conversion and byte order.
-- On the real R7000 System keychain the first run needs “Always Allow” in Terminal.app; final AirPods reconnect still needs confirmation after booting macOS.
+- On the real R7000 System keychain the first run needs “Always Allow” in Terminal.app; final hardware test 2026-12-28: confirm AirPods connected on macOS, re-export (new key) → Windows import (no reboot, just one Bluetooth toggle) reconnected successfully.
+- Troubleshooting (2026-12-27/28): if AirPods are not actually connected on macOS when exporting, the keychain still holds a stale key and Windows keeps logging `BTHUSB` Event 16. Reconnect AirPods on macOS, export again (`key_sha256` changes), and re-import.
 - The old backup `恢复蓝牙配对.cmd` no longer contains `sc stop BTHPORT` / `sc stop bthserv` (fixed 2026-12-27): tested on R7000 — PsExec imported `BTHPORT-Parameters.reg` as SYSTEM, the read-back Keys hash matched the backup (`785E8C99…`), and `bthserv` / `BTHPORT` stayed RUNNING; `SHA256SUMS.txt`, `恢复说明.txt` and the zip were updated (zip sha256 `5C628EC7…`).
 
 ## Caveats
