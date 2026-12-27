@@ -165,8 +165,9 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
    ```
 
    或在 Finder 双击 `/Volumes/Exchange/bt-macos-export/export-macos-bt.command`。
-   首次读取 System keychain 会弹出钥匙串授权：输入登录密码并点“始终允许”（Always Allow）。
-   成功后生成 `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` 与 `macos-bt-export.json`（导出时间、设备 MAC、key 的 sha256、`reg_sha256`）。脚本同时导出经典（`MobileBluetooth` LinkKey）与 BLE（`BluetoothLE` LTK/IRK 等）。
+   脚本默认只导出 `targets.txt` 里列出的设备（本机只有 AirPods `40:DA:5C:64:C6:33`），所以只会弹 **一次** System keychain 授权：输入登录密码后点“始终允许 / Always Allow”（只点“允许 / Allow”只会放行本次，每个条目都会再弹）。
+   要导出其它设备：加 `--all`（经典 + BLE，每个条目各弹一次授权）或 `--device <MAC>`；只想看会选中哪些条目、不读密钥：`--list`。脚本带单实例锁，重复启动不会叠加弹窗。
+   成功后生成 `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` 与 `macos-bt-export.json`（导出时间、设备 MAC、key 的 sha256、`reg_sha256`）。
 3. 重启进入 Windows，双击 `D:\bt-macos-export\import-macos-bt.cmd`（管理员）。脚本会：
    - 自动在 D: 与所有卷（含无盘符的 Exchange）中找最新的 `bt-macos-export\macos-bt-keys.reg`；
    - 备份当前 `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys` 到 `backup-Keys-<时间>.reg`；

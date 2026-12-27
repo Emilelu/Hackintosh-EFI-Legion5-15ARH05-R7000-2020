@@ -165,8 +165,9 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
    ```
 
    or double-click `/Volumes/Exchange/bt-macos-export/export-macos-bt.command` in Finder.
-   The first System-keychain read prompts for the login password: click “Always Allow”.
-   On success it writes `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` and `macos-bt-export.json` (export time, device MACs, key sha256, `reg_sha256`). It exports both Classic (`MobileBluetooth` LinkKey) and BLE (`BluetoothLE` LTK/IRK etc.).
+   By default the script exports only the devices listed in `targets.txt` (here just AirPods `40:DA:5C:64:C6:33`), so it triggers **one** System-keychain prompt: enter the login password and click “Always Allow” (clicking only “Allow” permits that single call and prompts again for every other item).
+   Use `--all` to export every Classic + BLE item (one prompt per item) or `--device <MAC>`; `--list` shows the selection without reading secrets. A single-instance lock prevents overlapping prompt storms.
+   On success it writes `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` and `macos-bt-export.json` (export time, device MACs, key sha256, `reg_sha256`).
 3. Boot Windows and double-click `D:\bt-macos-export\import-macos-bt.cmd` (as Administrator). It will:
    - find the newest `bt-macos-export\macos-bt-keys.reg` on D: and across all volumes (including the drive-letter-less Exchange volume);
    - back up the current `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys` to `backup-Keys-<time>.reg`;
