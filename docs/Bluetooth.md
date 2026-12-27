@@ -176,7 +176,7 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 
 ### 注意事项
 
-- **不要 `sc stop BTHPORT`**：`BTHPORT` 是内核驱动（`TYPE: 1 KERNEL_DRIVER`），停它会卡在 `STOP_PENDING`（`Win32_SystemDriver` 变 Degraded），蓝牙直到重启才恢复。Windows 会即时读取 `Keys` 里的新 LinkKey，不用停任何服务。旧备份里的 `恢复蓝牙配对.cmd` 仍含 `sc stop BTHPORT`，跑完需要重启才能恢复蓝牙。
+- **不要 `sc stop BTHPORT`**：`BTHPORT` 是内核驱动（`TYPE: 1 KERNEL_DRIVER`），停它会卡在 `STOP_PENDING`（`Win32_SystemDriver` 变 Degraded），蓝牙直到重启才恢复。Windows 会即时读取 `Keys` 里的新 LinkKey，不用停任何服务。旧备份里的 `恢复蓝牙配对.cmd` 曾含 `sc stop BTHPORT`，已于 2026-12-27 修复（`D:\Windows蓝牙配对备份-20261226` 与 zip 均已更新，不再停任何服务）。
 - **`security find-generic-password -w` 不能在 SSH / 无 GUI 会话里读**：System keychain 条目的 ACL 只信任 `/usr/sbin/bluetoothd`，非 GUI 会话会得到 `rc=36` / `User interaction is not allowed`，`SecKeychainItemSetAccess` 同样失败。`security dump-keychain`（只读属性）不受影响，可用来列设备。务必在 Terminal.app 里运行并点“始终允许”；之后同一 item 读取不再弹窗（若 macOS 重建了 item 会再弹一次）。
 - 反向导入只覆盖 `.reg` 里出现的设备值（当前导出的经典 + BLE 条目），Windows 里其它设备不受影响。
 - 若 macOS 的 AirPods 仍用旧 key（未重新配对），导出内容与 Windows 相同，导入是无害的 no-op。
@@ -194,6 +194,7 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 - Windows 导入脚本已用当前 Keys 备份在 R7000 实机验证：SYSTEM 导入成功、回读校验 `2/2` 匹配，`bthserv` / `BTHPORT` 保持 `RUNNING`（不重启）。
 - macOS 导出脚本已在 HP macOS 26.7.3 用临时 keychain 验证 Classic + BLE 的 plist → `.reg` 转换与字节序。
 - R7000 真实 System keychain 上首次运行需在 Terminal.app 点“始终允许”；最终 AirPods 回连待 macOS 启动后确认。
+- 旧备份 `恢复蓝牙配对.cmd` 已去掉 `sc stop BTHPORT` / `sc stop bthserv`（2026-12-27）：在 R7000 实测 PsExec 以 SYSTEM 导入 `BTHPORT-Parameters.reg` 成功，Keys 回读 hash 与备份一致（`785E8C99…`），`bthserv` / `BTHPORT` 保持 RUNNING；`SHA256SUMS.txt`、`恢复说明.txt` 与 zip 已同步更新（zip sha256 `5C628EC7…`）。
 
 ## 注意
 
