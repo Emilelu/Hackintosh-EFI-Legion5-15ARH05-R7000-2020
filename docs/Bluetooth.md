@@ -6,6 +6,8 @@
 
 **状态：已在本机 macOS 26.7.4 实机验证回连（2026-12-26）：AirPods Pro 2、OPPO Enco Free2（经典蓝牙）与 BT5.0（BLE 键盘）均已用 Windows 导出的密钥直接连上。** 仓库不包含任何真实配对密钥或含密钥的脚本。
 
+> **2026-12-28 更新：AirPods 的 key 每次 macOS 连接都会被 MagicPairing 重新派生（不是固定 key）；另有无硬件的 Windows 适配器地址方案。见文末「2026-12-28 补充：MagicPairing 轮换与 Windows 适配器地址方案」。**
+
 ## 原理
 
 蓝牙设备与一台主机配对时会生成 128 位 LinkKey（BLE 则是 LTK/IRK 等一组密钥），设备端对同一主机地址只保留一份。Windows 和 macOS 各自配对会生成不同密钥，所以切系统后必须重新配对。让两个系统使用**同一份 Windows 密钥**即可无缝回连：
@@ -189,7 +191,7 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 
 - AirPods 对同一主机适配器只保留一份 Classic bond，且很容易因 iPhone / iCloud 连接或 macOS 的 CTKD 被刷新（`wzin/airpods-dualboot` README 也描述了该行为：key 过期 → 设备拒绝 → 回退到失败的重新配对）。
 - 双向同步的正确姿势：**哪边当前能用，就以哪边的 key 为准同步到另一边**。Windows → macOS 用前文流程；macOS 用过（AirPods 被 macOS 刷新）后用本节反向流程。
-- 根治方案是给 Windows 单独用一块蓝牙适配器（USB dongle，不同 MAC），AirPods 对两块适配器各存一份 key，互不覆盖。
+- 根治思路是让 macOS 和 Windows 在 AirPods 眼里成为两台不同主机：① 给 Windows 单独用一块蓝牙适配器（USB dongle，不同 MAC），AirPods 对两块适配器各存一份 key，互不覆盖；② 不买硬件时改 Windows 适配器地址（Intel 0xFC31，见下节；同样要全部重配）。
 
 ### 验证状态（2026-12-27）
 
@@ -199,9 +201,25 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 - 排错记录（2026-12-27/28）：导出时若 AirPods 并未真正连接 macOS，keychain 里仍是旧 key，Windows 导入后依然报 `BTHUSB` Event 16；重新在 macOS 连好 AirPods 再导出即可（`key_sha256` 会变化）。
 - 旧备份 `恢复蓝牙配对.cmd` 已去掉 `sc stop BTHPORT` / `sc stop bthserv`（2026-12-27）：在 R7000 实测 PsExec 以 SYSTEM 导入 `BTHPORT-Parameters.reg` 成功，Keys 回读 hash 与备份一致（`785E8C99…`），`bthserv` / `BTHPORT` 保持 RUNNING；`SHA256SUMS.txt`、`恢复说明.txt` 与 zip 已同步更新（zip sha256 `5C628EC7…`）。
 
+## 2026-12-28 补充：MagicPairing 轮换与 Windows 适配器地址方案
+
+### 根因：AirPods 的 MagicPairing 每次连接都会换 LTK
+
+AirPods 在 macOS 上（同一 Apple 账户 / iCloud）走的不是普通 Bluetooth 配对，而是 Apple 的 **MagicPairing**：每次连接都会用 iCloud 密钥派生一把新的 LTK，不是只在配对时生成一把永久 key（Sophos：“generates a new LTK for every connection, not merely every time you pair a device”；论文《MagicPairing: Apple's Take on Securing Bluetooth Peripherals》, arXiv:2005.07255）。所以 macOS 每连一次 AirPods，keychain 里的 key 就换一版：导出到 Windows 的 key 只能撑到下一次 macOS 连接，之后又是 BTHUSB Event 16。**“再导出 / 再导入”只能救一次，不是治本**；普通键鼠等固定 LinkKey 设备才有“一份 key 双系统共用”的长期效果（本页前半）。远景 1859514 里“其它设备都行、唯独 AirPods 2 不行”的旧结论也是这个原因。
+
+### 无硬件方案：改 Windows 适配器地址（Intel 0xFC31，2026-12-28 实测）
+
+原理：BD_ADDR 是控制器级地址。把 Windows 的 AX200 蓝牙地址换成与 macOS 不同的地址（如原 `B8:9A:2A:55:E6:7C` → `BA:9A:2A:55:E6:7C`，首字节置 locally-administered bit 0x02），macOS 仍是原地址，AirPods 把两者当成两台主机、各存一份 key，不再互相覆盖。
+
+- **代价（必须知道）**：改地址就是换主机身份，设备端按旧地址存的**所有**配对都会作废、必须**全部重新配对一次**（`bluez/bluez#2966` 原话：changing the address breaks every existing pairing）。不能只让 AirPods 用新地址、其他设备留旧地址——一个控制器同一时刻只有一个 public address，没有 per-device 地址；要并存只能有两个控制器。
+- **命令**：Intel 私有 HCI 命令 `0xFC31`（Linux `drivers/bluetooth/btintel.c` 的 `btintel_set_bdaddr()` 用同一条），Windows 经 `IOCTL_BTH_HCI_VENDOR_COMMAND`（0x00410050）发 `BTH_VENDOR_SPECIFIC_COMMAND`：`ManufacturerId=0x0002`（Intel）、`LmpVersion=0`、`MatchAnySinglePattern=1`、`HciHeader.OpCode=0xFC31`、`HciHeader.TotalParameterLength=6`、`Data`=6 字节地址（显示顺序倒序：`BA:9A:2A:55:E6:7C` → `7C E6 55 2A 9A BA`）。**`bthioctl.h` 的结构是 pack(1)**：Data 从偏移 9 开始（按默认对齐放到偏移 10 会 `ERROR_INVALID_PARAMETER` 87）；还要在 token 里启用 `SeLoadDriverPrivilege`（`LookupPrivilegeValue` 的字符串就是 `SeLoadDriverPrivilege`，不是 `SeLoadDriverName`）。
+- **生效**：发完 0xFC31 控制器回 `Command Complete 0E 04 01 31 FC 00`（opcode 0xFC31, status 0x00）；但 BthPort 还缓存旧地址（BluetoothGetRadioInfo 仍显示旧值）。对 `Win32_PnPEntity`（`USB\VID_8087&PID_0029\6&DBEE9AA&0&3`）做 **Disable → Enable** 后，`BluetoothGetRadioInfo` 与 `Get-NetAdapter`（Bluetooth Network Connection）都变成 `BA:9A:2A:55:E6:7C`（2026-12-28 实测）。`Restart-Service bthserv` 不够；`pnputil /restart-device` 说需要重启也不顶。
+- **非持久**：每次 Windows 启动都要重发 0xFC31 + 同样的 WMI refresh（本机已建 `BT-Address-Restore-AtBoot` SYSTEM 开机任务；脚本 `change-bt-address-0xfc31.ps1` / `restore-bt-address-on-boot.ps1` 在 `D:\Files\System\Windows\BT Backup\bt-macos-export`，未入库）。刷新后旧配对已清空（Get-PnpDevice 只剩 Intel 适配器）；重新配对后 Windows 的新 key 会写到 `...\Parameters\Keys\ba9a2a55e67c`（旧 `b89a...` 下的旧值还在），全新配对结果待实测。
+- 另一条无硬件想法（未采用）：`dlech/windows-vhci-driver` 虚拟蓝牙控制器在 testsigning 下能起虚拟 radio，但 implementation-plan 写明只跑通 LE/GATT，BR/EDR 只到初始化——AirPods 音频走 Classic A2DP，接不了；测试签名不是障碍，BR/EDR 才是。
+
 ## 注意
 
-- 两个系统的蓝牙适配器 MAC 必须一致（同一块 AX200、同一固件地址）；不同适配器不能这样共用。
+- 本页前文的「共用同一份 Windows key」方法要求两个系统的蓝牙适配器 MAC 一致（同一块 AX200、同一固件地址）。2026-12-28 的 0xFC31 改地址方案是另一条路：两边地址刻意不同，不靠共享 key。一个控制器同一时刻只有一个 BD_ADDR，不能只给 AirPods 一个新地址而其它设备留旧地址；要并存只能两个控制器。
 - 密钥等同凭据；不要提交、截图或发到 issue。脚本只给 `bluetoothd` / `bluetoothuserd` 授权，不用 `-A`。
 - BLE 地址会变（可解析私有地址、重新配对后换随机地址）：必须用最后一次配对（Windows）的地址，并同步 macOS `PairedDevices` 与 keychain；只改 keychain 不够。
 - 不要依赖 `security add-generic-password -U` 更新已有条目：非交互会话改旧条目的 ACL 会报 `User interaction is not allowed`；先 `delete-generic-password` 再 `add-generic-password`。
@@ -215,3 +233,6 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 - [calepin：macOS dual boot Bluetooth](https://mmems.gitbook.io/calepin/operating-systems/macos/macos-dual-boot-bluetooth)（keychain XML 实例）
 - [ArchWiki：Bluetooth § Dual boot pairing](https://wiki.archlinux.org/title/Bluetooth#Dual_boot_pairing)（双系统密钥提取/字节序）
 - [pexcn gist：Windows 和 macOS 共享蓝牙配对信息](https://gist.github.com/pexcn/1f5fa959c28f2bc46167c4cf3b974074)（LTK/ERand/EDIV/IRK 对应）
+- [MagicPairing: Apple's Take on Securing Bluetooth Peripherals (arXiv:2005.07255)](https://arxiv.org/abs/2005.07255)（每次连接派生新 LTK）
+- [Sophos: Apple “MagicPairing” for AirPods – the magic isn’t perfect yet](https://www.sophos.com/en-us/blog/apple-magicpairing-for-airpods-the-magic-isnt-perfect-yet)（same, 通俗版）
+- [Linux btintel.c — btintel_set_bdaddr() 0xFC31](https://github.com/torvalds/linux/blob/master/drivers/bluetooth/btintel.c) · [IOCTL_BTH_HCI_VENDOR_COMMAND](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/bthioctl/ni-bthioctl-ioctl_bth_hci_vendor_command) · [bluez/bluez#2966](https://github.com/bluez/bluez/issues/2966) · [dlech/windows-vhci-driver](https://github.com/dlech/windows-vhci-driver)

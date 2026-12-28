@@ -6,6 +6,8 @@
 
 **Status: verified on hardware with macOS 26.7.4 (2026-12-26): AirPods Pro 2, OPPO Enco Free2 (Classic Bluetooth) and BT5.0 (BLE keyboard) all reconnect using the keys exported from Windows.** This repository contains no real pairing keys and no script that embeds them.
 
+> **2026-12-28 update: AirPods' key is re-derived by MagicPairing on every macOS connection (not a fixed key); a hardware-free Windows adapter-address route is included too. See “2026-12-28 addendum: MagicPairing key rotation and the Windows adapter address route” at the end.**
+
 ## How it works
 
 When a Bluetooth device pairs with a host, both sides derive a 128-bit LinkKey (for BLE, a set of keys such as LTK/IRK). The device keeps one key for one host address. Windows and macOS each create their own key when paired separately, so switching systems normally forces a re-pair. Make both systems use the **same Windows key** and the device reconnects without pairing again:
@@ -189,7 +191,7 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
 
 - AirPods keep only one Classic bond per host adapter MAC and readily drop/refresh it after iPhone / iCloud connections or macOS CTKD (see also the `wzin/airpods-dualboot` README: stale key → device rejects it → falls back to a failing fresh pairing).
 - The right mental model: **whichever side currently works is authoritative — sync its key to the other side.** For Windows → macOS use the flow above; after using macOS (when AirPods were re-keyed there), use this reverse flow.
-- The thorough fix is a separate Bluetooth adapter for Windows (USB dongle with a different MAC): AirPods keep one key per adapter, so the two systems no longer overwrite each other.
+- The thorough fix is to make macOS and Windows two different hosts to the AirPods: (1) a separate Bluetooth adapter for Windows (USB dongle with a different MAC) — AirPods keep one key per adapter, so the two systems no longer overwrite each other; or (2) without new hardware, change the Windows adapter address (Intel 0xFC31, next section; all devices must be re-paired as well).
 
 ### Verification status (2026-12-27)
 
@@ -199,9 +201,25 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
 - Troubleshooting (2026-12-27/28): if AirPods are not actually connected on macOS when exporting, the keychain still holds a stale key and Windows keeps logging `BTHUSB` Event 16. Reconnect AirPods on macOS, export again (`key_sha256` changes), and re-import.
 - The old backup `恢复蓝牙配对.cmd` no longer contains `sc stop BTHPORT` / `sc stop bthserv` (fixed 2026-12-27): tested on R7000 — PsExec imported `BTHPORT-Parameters.reg` as SYSTEM, the read-back Keys hash matched the backup (`785E8C99…`), and `bthserv` / `BTHPORT` stayed RUNNING; `SHA256SUMS.txt`, `恢复说明.txt` and the zip were updated (zip sha256 `5C628EC7…`).
 
+## 2026-12-28 addendum: MagicPairing key rotation and the Windows adapter address route
+
+### Root cause: AirPods' MagicPairing derives a new LTK on every connection
+
+On macOS (with the same Apple Account / iCloud) AirPods do not use ordinary Bluetooth pairing: they use Apple's **MagicPairing**, which derives a fresh LTK from iCloud keys on every connection, not a single permanent key created at pairing time (Sophos: “generates a new LTK for every connection, not merely every time you pair a device”; paper *MagicPairing: Apple's Take on Securing Bluetooth Peripherals*, arXiv:2005.07255). So every time macOS connects the AirPods the keychain key changes version: a key exported to Windows only survives until the next macOS connection, after which BTHUSB Event 16 returns. **Re-export/re-import is a one-shot rescue, not a fix**; only fixed-LinkKey devices (keyboards, mice) get the long-lived “one key shared by both systems” behaviour described at the top of this page. The old observation in pcbeta thread 1859514 (“every other device works, only AirPods 2 does not”) has the same cause.
+
+### Hardware-free route: change the Windows adapter address (Intel 0xFC31, tested 2026-12-28)
+
+Principle: BD_ADDR is a controller-level address. Give the Windows AX200 a public address different from macOS (e.g. original `B8:9A:2A:55:E6:7C` → `BA:9A:2A:55:E6:7C`, set the locally-administered bit 0x02 in the first byte); macOS keeps the original address, so AirPods see two hosts and keep one key each without overwriting each other.
+
+- **Cost (must know)**: changing the address changes the host identity; **every** existing pairing stored on the device is invalidated and all devices must be **re-paired once** (`bluez/bluez#2966`: changing the address breaks every existing pairing). You cannot give only AirPods the new address while other devices keep the old one — a controller has one public address at a time and no per-device address; only two controllers could coexist.
+- **Command**: Intel vendor HCI command `0xFC31` (the same one as `btintel_set_bdaddr()` in Linux `drivers/bluetooth/btintel.c`), sent from Windows with `IOCTL_BTH_HCI_VENDOR_COMMAND` (0x00410050) and `BTH_VENDOR_SPECIFIC_COMMAND`: `ManufacturerId=0x0002` (Intel), `LmpVersion=0`, `MatchAnySinglePattern=1`, `HciHeader.OpCode=0xFC31`, `HciHeader.TotalParameterLength=6`, `Data`=6-byte address (reverse display order: `BA:9A:2A:55:E6:7C` → `7C E6 55 2A 9A BA`). **`bthioctl.h` structures are pack(1)**: Data starts at offset 9 (a default-aligned buffer puts it at 10 and returns `ERROR_INVALID_PARAMETER` 87); the token also needs `SeLoadDriverPrivilege` enabled (the `LookupPrivilegeValue` string is `SeLoadDriverPrivilege`, not `SeLoadDriverName`).
+- **Apply**: after 0xFC31 the controller returns `Command Complete 0E 04 01 31 FC 00` (opcode 0xFC31, status 0x00), but BthPort still caches the old address (BluetoothGetRadioInfo still shows the old value). WMI `Win32_PnPEntity` **Disable → Enable** (instance `USB\VID_8087&PID_0029\6&DBEE9AA&0&3`) makes `BluetoothGetRadioInfo` and `Get-NetAdapter` (Bluetooth Network Connection) both show `BA:9A:2A:55:E6:7C` (tested 2026-12-28). `Restart-Service bthserv` is not enough; `pnputil /restart-device` says a reboot is needed and does not help either.
+- **Not persistent**: re-send 0xFC31 and repeat the WMI refresh on every Windows boot (a `BT-Address-Restore-AtBoot` SYSTEM startup task was registered; `change-bt-address-0xfc31.ps1` / `restore-bt-address-on-boot.ps1` live in `D:\Files\System\Windows\BT Backup\bt-macos-export`, not in the repo). After the refresh old pairings are gone (Get-PnpDevice shows only the Intel adapter); after re-pairing Windows writes new keys under `...\Parameters\Keys\ba9a2a55e67c` (old values remain under `b89a...`) — the full new pairing is untested so far.
+- Another hardware-free idea (not used): `dlech/windows-vhci-driver` virtual Bluetooth controller can start a virtual radio under testsigning, but its implementation-plan says only LE/GATT works and BR/EDR stops at initialisation — AirPods audio uses Classic A2DP, so it cannot drive them; test signing was never the blocker, BR/EDR is.
+
 ## Caveats
 
-- Both systems must use the same Bluetooth adapter MAC (the same AX200 with the same firmware address). Different adapters cannot share keys this way.
+- The “share one Windows key” method above requires both systems to use the same Bluetooth adapter MAC (the same AX200 with the same firmware address). The 2026-12-28 0xFC31 address route is different: the addresses are deliberately different and keys are not shared. A controller has one BD_ADDR at a time, so you cannot give only AirPods a new address and leave other devices on the old one; two controllers are needed for that.
 - Keys are credentials: never post them, screenshot them or put them in an issue. The script grants access only to `bluetoothd` / `bluetoothuserd`; it does not use `-A`.
 - BLE addresses change (resolvable private addresses, or a new random address after re-pairing): use the address from the last pairing (Windows) and sync macOS `PairedDevices` plus the keychain; updating the keychain alone is not enough.
 - Do not rely on `security add-generic-password -U` to update an existing item: changing the ACL of an existing item in a non-interactive session fails with `User interaction is not allowed`. Delete the item first, then add it.
@@ -215,3 +233,6 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
 - [calepin: macOS dual boot Bluetooth](https://mmems.gitbook.io/calepin/operating-systems/macos/macos-dual-boot-bluetooth) (keychain XML examples)
 - [ArchWiki: Bluetooth § Dual boot pairing](https://wiki.archlinux.org/title/Bluetooth#Dual_boot_pairing) (extraction and byte order)
 - [pexcn gist: share Bluetooth pairing data between Windows and macOS](https://gist.github.com/pexcn/1f5fa959c28f2bc46167c4cf3b974074) (LTK/ERand/EDIV/IRK mapping)
+- [MagicPairing: Apple's Take on Securing Bluetooth Peripherals (arXiv:2005.07255)](https://arxiv.org/abs/2005.07255) (new LTK per connection)
+- [Sophos: Apple “MagicPairing” for AirPods – the magic isn’t perfect yet](https://www.sophos.com/en-us/blog/apple-magicpairing-for-airpods-the-magic-isnt-perfect-yet) (plain-language version)
+- [Linux btintel.c — btintel_set_bdaddr() 0xFC31](https://github.com/torvalds/linux/blob/master/drivers/bluetooth/btintel.c) · [IOCTL_BTH_HCI_VENDOR_COMMAND](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/bthioctl/ni-bthioctl-ioctl_bth_hci_vendor_command) · [bluez/bluez#2966](https://github.com/bluez/bluez/issues/2966) · [dlech/windows-vhci-driver](https://github.com/dlech/windows-vhci-driver)

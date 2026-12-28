@@ -23,7 +23,7 @@ OpenCore EFI dedicated to the Lenovo Legion R7000 2020 (China model; sold intern
 | [docs/Kexts.en.md](./docs/Kexts.en.md) | Kext overview, maintenance notes (⚠️ includes a must-not-update list), NVMeFix notes |
 | [docs/Optional.en.md](./docs/Optional.en.md) | Optional enhancements (HiDPI, built-in microphone, essential scripts, etc.) |
 | [docs/Sleep.en.md](./docs/Sleep.en.md) | Sleep & wake: survey, candidates and the verified final solution |
-| [docs/Bluetooth.en.md](./docs/Bluetooth.en.md) | Dual-boot Bluetooth: importing Windows pairing keys into macOS (classic + BLE UUID/address sync, troubleshooting) |
+| [docs/Bluetooth.en.md](./docs/Bluetooth.en.md) | Dual-boot Bluetooth: importing Windows pairing keys into macOS (classic + BLE UUID/address sync, troubleshooting; MagicPairing rotation and 0xFC31 address route) |
 
 > All docs exist in both languages; every page carries a language switcher. Links for issue fixes and tools are inlined at the matching doc entries.
 

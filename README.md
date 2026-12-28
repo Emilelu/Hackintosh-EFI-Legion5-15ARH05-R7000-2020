@@ -23,7 +23,7 @@ Lenovo 拯救者 R7000 2020（海外版：Legion 5 15ARH05，AMD Ryzen 7 4800H�
 | [docs/Kexts.md](./docs/Kexts.md) | Kext 一览、维护须知（⚠️ 含不可更新清单）、NVMeFix 说明 |
 | [docs/Optional.md](./docs/Optional.md) | 可选优化与增强（HiDPI、内建麦克风、常用脚本等） |
 | [docs/Sleep.md](./docs/Sleep.md) | 睡眠与唤醒：调研、候选与已验证的最终方案 |
-| [docs/Bluetooth.md](./docs/Bluetooth.md) | 双系统蓝牙：Windows 配对密钥导入 macOS（经典蓝牙 + BLE 的 UUID/地址同步、排错） |
+| [docs/Bluetooth.md](./docs/Bluetooth.md) | 双系统蓝牙：Windows 配对密钥导入 macOS（经典蓝牙 + BLE 的 UUID/地址同步、排错；MagicPairing 轮换与 0xFC31 改地址） |
 
 > 全部文档均有英文版：[README.en.md](./README.en.md) 与 `docs/*.en.md`，各页顶部可互切。各问题修复与工具的链接内联在对应文档条目中。
 
