@@ -151,7 +151,7 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
 
 ### Script locations
 
-- Windows: `D:\bt-macos-export\`
+- Windows: `D:\Files\System\Windows\BT Backup\bt-macos-export\`
   - `export-macos-bt.py` / `export-macos-bt.command`: macOS export (read System keychain → generate `.reg`)
   - `import-macos-bt.ps1` / `import-macos-bt.cmd`: Windows import (backup → SYSTEM `reg import` → read-back verification)
   - `README.txt`
@@ -171,7 +171,7 @@ Observed 2026-12-27: after importing the Windows-exported key into macOS, AirPod
    Use `--all` to export every Classic + BLE item (one prompt per item) or `--device <MAC>`; `--list` shows the selection without reading secrets. A single-instance lock prevents overlapping prompt storms.
    On success it writes `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` and `macos-bt-export.json` (export time, device MACs, key sha256, `reg_sha256`).
    > Verified 2026-12-28: after confirming AirPods were connected on macOS and re-exporting (the key changed), the Windows import worked **without a reboot** — toggling Bluetooth once was enough. The earlier failure was because the exported keychain key was stale (no longer held by AirPods).
-3. Boot Windows and double-click `D:\bt-macos-export\import-macos-bt.cmd` (as Administrator). It will:
+3. Boot Windows and double-click `D:\Files\System\Windows\BT Backup\bt-macos-export\import-macos-bt.cmd` (as Administrator). It will:
    - find the newest `bt-macos-export\macos-bt-keys.reg` on D: and across all volumes (including the drive-letter-less Exchange volume);
    - back up the current `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys` to `backup-Keys-<time>.reg`;
    - run `reg import` via a temporary SYSTEM scheduled task (`Keys` is writable only by SYSTEM);

@@ -151,7 +151,7 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
 
 ### 脚本位置
 
-- Windows：`D:\bt-macos-export\`
+- Windows：`D:\Files\System\Windows\BT Backup\bt-macos-export\`
   - `export-macos-bt.py` / `export-macos-bt.command`：macOS 导出（读 System keychain → 生成 `.reg`）
   - `import-macos-bt.ps1` / `import-macos-bt.cmd`：Windows 导入（备份 → SYSTEM `reg import` → 回读校验）
   - `README.txt`
@@ -171,7 +171,7 @@ sudo security add-generic-password -a "<设备 MAC>" -s MobileBluetooth \
    要导出其它设备：加 `--all`（经典 + BLE，每个条目各弹一次授权）或 `--device <MAC>`；只想看会选中哪些条目、不读密钥：`--list`。脚本带单实例锁，重复启动不会叠加弹窗。
    成功后生成 `/Volumes/Exchange/bt-macos-export/macos-bt-keys.reg` 与 `macos-bt-export.json`（导出时间、设备 MAC、key 的 sha256、`reg_sha256`）。
    > 2026-12-28 实测：确认 AirPods 在 macOS 已连接后重新导出（key 变化），Windows 导入后**未重启**、开关一次蓝牙即回连成功。之前失败是导出时 keychain 里还是 AirPods 已不再使用的旧 key。
-3. 重启进入 Windows，双击 `D:\bt-macos-export\import-macos-bt.cmd`（管理员）。脚本会：
+3. 重启进入 Windows，双击 `D:\Files\System\Windows\BT Backup\bt-macos-export\import-macos-bt.cmd`（管理员）。脚本会：
    - 自动在 D: 与所有卷（含无盘符的 Exchange）中找最新的 `bt-macos-export\macos-bt-keys.reg`；
    - 备份当前 `HKLM\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys` 到 `backup-Keys-<时间>.reg`；
    - 建临时 SYSTEM 计划任务执行 `reg import`（`Keys` 只有 SYSTEM 可写）；
