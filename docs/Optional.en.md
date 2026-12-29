@@ -40,6 +40,14 @@ The built-in microphone is usually driven directly by AppleALC (HDA path) — te
 
 Try [CompositorPacer](https://github.com/githubzijian/CompositorPacer): an invisible Metal "metronome" window keeps the WindowServer composition path busy, improving the animation frame-drop feel on some macOS 26 setups.
 
+## iPhone mirroring (Mirrorcord)
+
+[Mirrorcord](https://github.com/az-13/mirrorcord) is a free, open-source iPhone mirroring and control app (think scrcpy for iPhone): live screen over USB or Wi‑Fi in a Mac window, with mouse/trackpad/keyboard control (tap, swipe, two-finger gestures, pinch, long-press, typing, ⌘V paste, volume/lock/Control Center, screenshots). It uses the iPhone's own screen-capture feed and Apple's developer input services — no jailbreak or account.
+
+- Requires macOS 13 Ventura or later; the universal build works on Intel Macs without a T2 chip, Apple silicon, and OpenCore Legacy Patcher machines. Wi‑Fi mode needs iOS 27+; USB is not limited by that.
+- Works on this machine (R7000, macOS 26.7.4); USB is the recommended starting point. Unlock the iPhone and tap “Trust” when prompted.
+- On the NVIDIA main branch it can use hardware encoding via `NVMTL_NVENCVT=Mirrorcord`; on the GTX 1650 it ran at 60 fps for 12+ minutes. For long sessions install the NVRMFB build with the mode-6 leak fix (see the `ALLOC class 0x40` entry in [KnownIssues](./KnownIssues.en.md)); otherwise RM can run out of memory, the NVDEC session fails, and the picture freezes.
+
 ## Virtual machines and Docker (AMD-V)
 
 [RyzenHV](https://github.com/OverlordDev/ryzen-hypervisor.framework) is a kext that implements the `Hypervisor.framework` API on top of AMD-V (SVM). On AMD `kern.hv_support` is always 0, so Docker Desktop, Parallels, VirtualBox and `qemu -accel hvf` never start; with this kext they run unmodified. It is an **experimental project**, hence not bundled in this EFI. Before adopting it:
