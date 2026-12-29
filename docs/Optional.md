@@ -39,6 +39,14 @@ OpenCore **没有**「记住上次启动」的开关，能做的只有「设定�
 
 可尝试 [CompositorPacer](https://github.com/githubzijian/CompositorPacer)：通过一个不可见的 Metal 节拍窗口保持 WindowServer 合成路径活跃，改善部分 macOS 26 环境下的动画掉帧感。
 
+## iPhone 镜像（Mirrorcord）
+
+[Mirrorcord](https://github.com/az-13/mirrorcord) 是免费开源的 iPhone 镜像/控制工具（类似 iPhone 版 scrcpy）：USB 或 Wi‑Fi 连接，在 Mac 窗口里显示 iPhone 实时画面，并可用鼠标/触控板/键盘操作（点击、滑动、双指、缩放、长按、输入、⌘V 粘贴、音量/锁屏/控制中心、截图等）。它使用 iPhone 自带的屏幕采集与开发者输入服务，不需要越狱或账号。
+
+- 要求 macOS 13 Ventura 或更高；Universal 版本，Intel（无 T2）、Apple Silicon 与 OpenCore Legacy Patcher 机器都可用。Wi‑Fi 模式需要 iOS 27+，USB 模式不受此限制。
+- 本机（R7000，macOS 26.7.4）可用；建议先用 USB。iPhone 需解锁并点“信任”，首次连接后在 iPhone 上确认。
+- NVIDIA 主分支下可配合 `NVMTL_NVENCVT=Mirrorcord` 使用硬件编码；本机 GTX 1650 实测连续 12 分钟 60fps。长时间运行需安装包含 NVRMFB mode-6 泄漏修复的驱动（见 [KnownIssues](./KnownIssues.md) 的 `ALLOC class 0x40` 条目），否则 RM 资源耗尽后 NVDEC 会话会失败、画面卡死。
+
 ## 虚拟机与 Docker（AMD-V）
 
 [RyzenHV](https://github.com/OverlordDev/ryzen-hypervisor.framework) 用 kext 在 AMD-V（SVM）之上实现 `Hypervisor.framework` 接口。AMD 平台 `kern.hv_support` 恒为 0，Docker Desktop、Parallels、VirtualBox、`qemu -accel hvf` 因此都起不来；装上它，这些程序无需改动即可运行。**属实验性项目**，本 EFI 不内置，自行取用前注意：
